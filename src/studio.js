@@ -1256,6 +1256,56 @@
     ta.setSelectionRange(pos, pos);
   });
 
+  // 模板行操作：基于光标所在行插入/删除/上移/下移，保持光标跟随。
+  const tplLineOp = op => {
+    const ta = $('#wbTpl');
+    if (!ta) return;
+    const v = ta.value;
+    const nl = v.includes('\r\n') ? '\r\n' : '\n';
+    const lines = v.split(/\r?\n/);
+    // 光标落在第几行（用 \n 计数，兼容 CRLF）
+    const before = v.slice(0, ta.selectionStart);
+    let li = (before.match(/\n/g) || []).length;
+    li = Math.max(0, Math.min(li, lines.length - 1));
+    const caretInLine = before.length - (before.lastIndexOf('\n') + 1);
+
+    if (op === 'add') {
+      lines.splice(li + 1, 0, '');
+      li += 1;
+      const prefix = lines.slice(0, li).join(nl);
+      const pos = prefix.length + nl.length;
+      ta.value = lines.join(nl);
+      ta.focus();
+      ta.setSelectionRange(pos, pos);
+      return;
+    }
+    if (op === 'del') {
+      if (lines.length === 1) { lines[0] = ''; }
+      else lines.splice(li, 1);
+      const next = Math.max(0, Math.min(li, lines.length - 1));
+      const prefix = lines.slice(0, next).join(nl);
+      const pos = prefix.length + (next < lines.length ? nl.length : 0);
+      ta.value = lines.join(nl);
+      ta.focus();
+      ta.setSelectionRange(pos, pos);
+      return;
+    }
+    if (op === 'up' || op === 'down') {
+      const j = op === 'up' ? li - 1 : li + 1;
+      if (j < 0 || j >= lines.length) return;
+      [lines[li], lines[j]] = [lines[j], lines[li]];
+      const prefix = lines.slice(0, j).join(nl);
+      const pos = (prefix ? prefix.length + nl.length : 0) + caretInLine;
+      ta.value = lines.join(nl);
+      ta.focus();
+      ta.setSelectionRange(Math.min(pos, ta.value.length), Math.min(pos, ta.value.length));
+    }
+  };
+  $('#wbTplLineAdd')?.addEventListener('click', () => tplLineOp('add'));
+  $('#wbTplLineDel')?.addEventListener('click', () => tplLineOp('del'));
+  $('#wbTplLineUp')?.addEventListener('click', () => tplLineOp('up'));
+  $('#wbTplLineDown')?.addEventListener('click', () => tplLineOp('down'));
+
   // 姿势细节：输入即保存（按姿势 id），并重出提示词
   let poseFixTimer = null;
   $('#wbPoseFixList')?.addEventListener('input', e => {

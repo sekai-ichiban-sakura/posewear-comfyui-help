@@ -545,6 +545,12 @@
               <div class="tpl-pop">
                 <p class="mu">用占位符自由组合。文生图模式专用，即时生效并存本地。</p>
                 <textarea id="wbTpl" rows="9" spellcheck="false" aria-label="提示词模板"></textarea>
+                <div class="tpl-lineops" role="group" aria-label="模板行操作">
+                  <button type="button" id="wbTplLineAdd" title="在光标所在行后插入一行">＋ 插入行</button>
+                  <button type="button" id="wbTplLineDel" title="删除光标所在行">－ 删除行</button>
+                  <button type="button" id="wbTplLineUp" title="将光标所在行上移">↑ 上移</button>
+                  <button type="button" id="wbTplLineDown" title="将光标所在行下移">↓ 下移</button>
+                </div>
                 <div class="tpl-ph" id="wbTplPh"></div>
                 <div class="tpl-acts">
                   <button type="button" class="sm" id="wbTplApply">应用</button>

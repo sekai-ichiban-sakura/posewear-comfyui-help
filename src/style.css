@@ -5697,7 +5697,18 @@ body.studio .top {
   flex-wrap: nowrap;
   gap: 2px;
   margin-top: 8px;
+  /* 工具项较多时横向滚动，避免「模板」等按钮被右侧栏裁切 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  padding-bottom: 3px;
 }
+.prompt-tools > * { flex: 0 0 auto; }
+.prompt-tools .sp { flex: 1 1 auto; min-width: 4px; }
+
+.prompt-tools::-webkit-scrollbar { height: 6px; }
+.prompt-tools::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 3px; }
+.prompt-tools::-webkit-scrollbar-track { background: transparent; }
 
 .prompt-tools .seg.sm button {
   padding: 4px 8px;
@@ -5802,6 +5813,23 @@ body.studio .top {
   line-height: 1.5;
   resize: vertical;
 }
+.tpl-lineops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+.tpl-lineops button {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--sf);
+  color: var(--tx2);
+  border: 1px solid var(--line2);
+  cursor: pointer;
+}
+.tpl-lineops button:hover { color: var(--tx); border-color: var(--line); }
+
 .tpl-ph {
   display: flex;
   flex-wrap: wrap;
