@@ -116,6 +116,20 @@
     '{{Negative}}',
   ].join('\n');
 
+  // 模板渲染自动补标签：当某行只有占位符、没有手写字面标签时，按字段补规范前缀。
+  // 用户手写任意标签/前缀（含自定义文字）时以手写为准，不覆盖。
+  // CamAnchor 与 Camera 同行时合并为单个 ACTION_CAM 标签。
+  const TPL_AUTO_LABEL = [
+    ['CamAnchor', 'ACTION_CAM:'],
+    ['Camera',    'ACTION_CAM:'],
+    ['Pose',      'ACTION_POSE:'],
+    ['Subject',   'Subject:'],
+    ['Outfit',    'Outfit:'],
+    ['Expression', 'Expression:'],
+    ['Materials', 'Materials:'],
+    ['Style',     'Style:'],
+  ];
+
   const TPL_FIELDS = [
     ['Subject', '人物外貌（含内置描述/自定义）'],
     ['Outfit', '服装描述'],
@@ -454,7 +468,22 @@
     // ---- 用模板渲染：逐行替换 {{Field}}，空字段所在整行删除 ----
     const tpl = (state.tpl || DEFAULT_T2I_TPL);
     const lines = tpl.split('\n').map(line => {
+      // 记录本行用到的字段 key（替换前），用于判断是否需要自动补标签
+      const keys = [];
+      line.replace(/\{\{(\w+)\}\}/g, (m, key) => { keys.push(key); return m; });
       let out = line.replace(/\{\{(\w+)\}\}/g, (m, key) => F[key] ?? m);
+      // 若该行除占位符外没有任何手写字面文字（即只有 {{...}} 与空格/标点），
+      // 说明用户改模板时只留了占位符 → 按字段自动补规范标签，避免输出丢前缀。
+      const literal = line.replace(/\{\{(\w+)\}\}/g, '').replace(/[\s:：,，、;；\-—]/g, '').trim();
+      if (!literal && keys.length) {
+        // 按模板里出现的顺序取第一个能匹配到标签的字段
+        let label = '';
+        for (const k of keys) {
+          const hit = TPL_AUTO_LABEL.find(([f]) => f === k);
+          if (hit) { label = hit[1]; break; }
+        }
+        if (label) out = `${label} ${out.trim()}`;
+      }
       return out;
     }).filter(line => {
       // 若该行只有占位符内容且全部为空，则丢弃；保留含固定文字（如 "ACTION_CAM:"）但值为空的行由下面再清理
