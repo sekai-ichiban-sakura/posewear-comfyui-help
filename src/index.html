@@ -492,7 +492,13 @@
         </div>
 
         <section class="prompt-panel" aria-labelledby="wbPromptTitle">
-          <div class="sh"><b id="wbPromptTitle">生图提示词</b></div>
+          <div class="sh"><b id="wbPromptTitle">生图提示词</b>
+            <span class="sp"></span>
+            <div class="seg sm" id="wbModeSeg" role="group" aria-label="提示词模式" title="文生图：素材只作为文字描述；图生图：素材作为参考图">
+              <button type="button" data-pm="t2i">文生图</button>
+              <button type="button" data-pm="i2i">图生图</button>
+            </div>
+          </div>
           <textarea id="wbPrompt" rows="4" aria-labelledby="wbPromptTitle" placeholder="描述你想生成的画面"></textarea>
           <div class="prompt-tools">
             <div class="seg sm" role="group" aria-label="提示词语言">

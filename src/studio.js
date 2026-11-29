@@ -114,6 +114,7 @@
     shot: LS('wbShot') || 'auto',
     bm: LS('wbBm') || 'each',
     pl: LS('wbPl') || 'en',
+    pmode: LS('wbPmode') || 't2i',
     keepBg: LS('wbKeepBg') ?? true,
     busy: null,
     dirty: false,
@@ -276,8 +277,108 @@
     return prefix + details.join(en ? '; ' : '；') + (en ? '. ' : '。') + guides.join(en ? ' ' : '');
   }
 
+  // ---------- Text-to-image prompt mode ----------
+  // In this mode library items are used as TEXT DESCRIPTIONS only.
+  // No "reference image / photo / sketch / depth map / keep original" wording is emitted,
+  // so the result can be pasted straight into any txt2img model or ComfyUI CLIPTextEncode.
+  function composeT2I(poseSet, state = W) {
+    const en = state.pl === 'en';
+    const groups = poseGroups(poseSet || state.poses);
+    const sheet = groups.length > 1 && state.bm === 'sheet';
+    const style = STYLES.find(s => s[0] === state.style) || STYLES[0];
+    const shotEntry = SHOTS[state.shot || 'auto'] || SHOTS.auto;
+    const shotText = shotEntry[en ? 0 : 1];
+    const ch = CHARS.find(c => c[0] === state.char) || CHARS[0];
+    const extra = [state.extra ?? $('#wbExtra').value.trim(),
+      state === W ? (window.PoseWearCanvas?.linkedNotesText?.() || '') : ''].filter(Boolean).join('\n');
+    const neg = state.neg ?? ($('#wbNeg')?.value || '').trim();
+    const lines = [];
+
+    // Subject: library portraits give a full textual appearance; otherwise use the built-in presets.
+    // Strip image-reference wording baked into the source portrait descriptions.
+    const cleanRefWording = (s, lang) => lang === 'en'
+      ? s.replace(/,?\s*(consistent facial features,\s*)?face reference\s*$/i, '')
+           .replace(/,\s*consistent facial features\s*$/i, '')
+      : s.replace(/[，。]?\s*(作为人物面部参考[，。]?\s*)?保持五官和脸型一致\s*$/u, '')
+           .replace(/[，。]\s*作为人物面部参考\s*$/u, '');
+    const personDescs = state.persons.map(p => {
+      const it = p.k && A.ITEMS[p.k] ? A.ITEMS[p.k] : null;
+      return it ? cleanRefWording(A.prompt(it, state.pl), state.pl) : '';
+    }).filter(Boolean);
+    if (personDescs.length) {
+      lines.push(en
+        ? `Subject: ${personDescs.join('; ')}. One single adult subject, consistent appearance throughout.`
+        : `人物：${personDescs.join('；')}。画面中只有一位成年主体，外观保持一致。`);
+    } else if (state.mode === 'gen' && state.char === 'custom' && state.charTxt.trim()) {
+      lines.push(en ? `Subject: ${state.charTxt.trim()}.` : `人物：${state.charTxt.trim()}。`);
+    } else {
+      lines.push(en ? `Subject: ${ch[2] || 'an adult model'}.` : `人物：${ch[3] || '一位成年模特'}。`);
+    }
+
+    // Outfit: item descriptions read as plain text, no mannequin / "from the image" phrasing.
+    const outfitDescs = state.garments.map(g => {
+      const it = g.kind === 'lib' && A.ITEMS[g.k] ? A.ITEMS[g.k] : null;
+      if (it) return A.prompt(it, state.pl).replace(/^[^\s,，。]*(outfit|套裝|套装)[,，]\s*/i, '');
+      return g.name || '';
+    }).filter(Boolean);
+    if (outfitDescs.length) {
+      lines.push(en
+        ? `Outfit: ${outfitDescs.join('; ')}. The clothing fits naturally with realistic fabric drape and folds.`
+        : `服装：${outfitDescs.join('；')}。衣物贴合自然，面料垂坠与褶皱真实。`);
+    }
+
+    // Pose: use the pose wording itself, strip the "reproduce the sketch/depth" guidance.
+    if (groups.length) {
+      if (sheet) {
+        lines.push(en
+          ? `Pose: a character turnaround sheet with ${groups.length} evenly spaced panels in one image, one pose per panel, the same subject and outfit across all panels, no text.`
+          : `姿势：在同一张图中均匀排列 ${groups.length} 格角色设定图，每格一个姿势，人物与服装保持一致，不写文字。`);
+      }
+      const poses = groups.map(g => g[0]).map(ref => {
+        const it = A.ITEMS[ref.k];
+        if (!it) return '';
+        const angle = it.angles?.[ref.ai ?? it.ai];
+        const base = en ? (it.en || it.zh) : (it.zh || it.en);
+        const av = angle ? (en ? (ANG_EN[angle.zh] || angle.en || angle.zh) : angle.zh) : '';
+        return [base, it.lineEn || it.line, av].filter(Boolean).join(en ? ', ' : '，');
+      }).filter(Boolean);
+      if (poses.length) lines.push(en
+        ? `Pose: ${poses.join('; ')}. Natural body language, believable weight and limb placement.`
+        : `姿势：${poses.join('；')}。肢体语言自然，重心与四肢位置合理。`);
+    }
+
+    // Expression.
+    const exprs = state.exprs.map(e => A.ITEMS[e.k]).filter(Boolean)
+      .map(it => en ? (it.en || it.zh) : (it.zh || it.en));
+    if (exprs.length) lines.push(en
+      ? `Expression: ${exprs.join('; ')}.`
+      : `表情：${exprs.join('；')}。`);
+
+    // Extra materials (scene / lighting / hair / prop / furniture) are already plain descriptions.
+    const materials = state.extraRefs.map(ref => {
+      const it = A.ITEMS[ref.k];
+      if (!it) return '';
+      return A.prompt(it, state.pl);
+    }).filter(Boolean);
+    lines.push(...materials);
+
+    if (shotText) lines.push(en ? `Camera: ${shotText}` : `镜头：${shotText}`);
+    // "keep" style refers to an original photo; neutralise it for txt2img.
+    const styleLine = state.style === 'keep'
+      ? (en ? 'photorealistic, high-end fashion photography, natural lighting, sharp focus' : '写实摄影质感，自然光线，清晰锐利')
+      : (en ? style[2] : style[3]);
+    lines.push(en
+      ? `Style: ${styleLine}. Highly detailed, best quality, coherent composition. No text, no watermark, no borders.`
+      : `风格：${styleLine}。高细节，最佳画质，构图协调。不要文字、水印或边框。`);
+
+    if (extra) lines.push(en ? `Additional: ${extra}` : `补充：${extra}`);
+    if (neg) lines.push(en ? `Negative prompt: ${neg}` : `负面提示词：${neg}`);
+    return lines.join('\n');
+  }
+
   function compose(poseSet, state = W) {
     const en = state.pl === 'en';
+    if (state.pmode === 't2i') return composeT2I(poseSet, state);
     const P = state.persons.length;
     const G = state.garments.length;
     const ps = poseSet || state.poses;
@@ -719,6 +820,10 @@
 
   const nJobs = () => (W.bm === 'each' ? Math.max(1, poseGroups(W.poses).length) : 1) * (+$('#wbN').value || 1);
 
+  function renderPmode() {
+    $$('#wbModeSeg [data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === W.pmode));
+  }
+
   function render() {
     if (autoMode) W.mode = hasPerson() && W.garments.length ? 'tryon' : 'gen';
     const G = isGen();
@@ -751,6 +856,7 @@
     $('#wbKeepBg').checked = W.keepBg;
     $('#wbKeepBg').closest('label').hidden = G || !hasPerson();
     $$('[data-pl]').forEach(b => b.classList.toggle('on', b.dataset.pl === W.pl));
+    renderPmode();
 
     const ok = configured();
     $('#wbDot').className = 'dot' + (ok ? ' on' : '');
@@ -884,6 +990,10 @@
     }
     if ((b = t.closest('[data-pick]'))) picker(b.dataset.pick, b);
     if ((b = t.closest('[data-pl]'))) { W.pl = b.dataset.pl; SV('wbPl', W.pl); reprompt(true); saveDraft(); render(); }
+    if ((b = t.closest('[data-pm]'))) {
+      W.pmode = b.dataset.pm; SV('wbPmode', W.pmode); W.dirty = false;
+      reprompt(true); saveDraft(); renderPmode(); toast(W.pmode === 't2i' ? '已切换：文生图（素材按文字描述出词）' : '已切换：图生图（素材按参考图出词）');
+    }
     if ((b = t.closest('[data-mode]'))) { setMode(b.dataset.mode); render(); }
     if ((b = t.closest('[data-char]'))) { W.char = b.dataset.char; SV('wbChar', W.char); render(); }
     if ((b = t.closest('[data-style]'))) { W.style = b.dataset.style; W.dirtyStyle = 1; SV('wbStyle', W.style); render(); }
