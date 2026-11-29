@@ -178,6 +178,8 @@
     bm: LS('wbBm') || 'each',
     pl: LS('wbPl') || 'en',
     pmode: LS('wbPmode') || 't2i',
+    // 输出格式：narrative=叙事段落（重心/左右肢/支撑，影响出图强）；struct=结构标签（Subject:/ACTION_ 分字段）
+    outStyle: LS('wbOutStyle') || 'narrative',
     tpl: (() => {
       const saved = LS('wbTpl');
       // 旧默认模板（无 Subject:/Outfit: 前缀）自动升级到新结构；用户自定义模板不触碰。
@@ -422,9 +424,22 @@
     let poseText = '';
     if (groups.length) {
       const builtinFix = window.POSE_DETAIL_FIX || {};
+      const narrative = window.POSE_NARRATIVE || {};
+      const isNarrative = state.outStyle === 'narrative';
       const poses = groups.map(g => g[0]).map(ref => {
         const it = A.ITEMS[ref.k];
         if (!it) return '';
+        // 叙事模式：直接用完整叙事句（主语+重心+左右肢+支撑关系）。
+        // 这是真正能影响出图走向的形态；用户自定义姿势细节作为附加项接在后面。
+        if (isNarrative) {
+          const n = narrative[it.id];
+          let ntxt = n ? (n[en ? 'en' : 'zh'] || '').trim() : '';
+          if (!ntxt) ntxt = en ? (it.en || it.zh) : (it.zh || it.en);
+          const custom = state.poseFix?.[it.id];
+          const add = custom && (custom[en ? 'en' : 'zh'] || '').trim();
+          if (add) ntxt += (ntxt ? ' ' : '') + (en ? 'Additionally, ' : '另外，') + custom[en ? 'en' : 'zh'].trim();
+          return ntxt;
+        }
         const angle = it.angles?.[ref.ai ?? it.ai];
         // 优先级：用户自定义补充 > 内置看图增强 > 上游原始标注
         const custom = state.poseFix?.[it.id];
@@ -440,7 +455,9 @@
         return [base, it.lineEn || it.line, av].filter(Boolean).join(en ? ', ' : '，');
       }).filter(Boolean);
       poseText = poses.length
-        ? `${poses.join('; ')}. ${en ? 'Natural body language, believable weight and limb placement.' : '肢体语言自然，重心与四肢位置合理。'}`
+        ? (isNarrative
+            ? poses.join(' ')
+            : `${poses.join('; ')}. ${en ? 'Natural body language, believable weight and limb placement.' : '肢体语言自然，重心与四肢位置合理。'}`)
         : '';
     }
     F.Pose = poseText;
@@ -464,6 +481,38 @@
 
     F.Additional = extra || '';
     F.Negative = neg ? `${en ? 'Negative prompt' : '负面提示词'}: ${neg}` : '';
+
+    // ---- 叙事段落模式：拼成连贯自然语言，去掉所有 ACTION_* 自造标签与分类噪声 ----
+    // 这是最能影响出图的形态：主语 + 重心 + 左右肢 + 支撑关系 + 镜头 + 风格，一整段。
+    if (state.outStyle === 'narrative') {
+      // 清理掉内置描述里面向「图生图/清单」的元话术
+      const tidy = s => (s || '')
+        .replace(en
+          ? /\.?\s*One single adult subject, consistent appearance throughout\.?/gi
+          : /[。.]?\s*画面中只有一位成年主体，外观保持一致。[。.]?/gu, '')
+        .replace(en
+          ? /\.?\s*The clothing fits naturally with realistic fabric drape and folds\.?/gi
+          : /[。.]?\s*衣物贴合自然，面料垂坠与褶皱真实。[。.]?/gu, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      const dot = en ? '.' : '。';
+      const sent = s => s.replace(/[.。]$/, '').trim() + dot;
+      const seg = [];
+      const subject = tidy(F.Subject);
+      const outfit = tidy(F.Outfit);
+      if (subject) seg.push(sent(subject));
+      if (outfit) seg.push(sent((en ? 'Wearing ' : '穿着 ') + outfit.replace(/^[A-Z][a-z]+,?\s*/, '')));
+      if (F.Pose) seg.push(sent(F.Pose));
+      // 镜头：视角锚定 + 构图，拼成自然句（不带 ACTION_CAM 标签）
+      const cam = [F.CamAnchor.replace(/[,，]\s*$/, ''), F.Camera].filter(Boolean).join(en ? ', ' : '，');
+      if (cam) seg.push(sent((en ? 'Captured with a ' : '镜头采用 ') + cam));
+      if (F.Expression) seg.push(sent(F.Expression));
+      if (F.Materials) seg.push(sent(F.Materials));
+      if (F.Style) seg.push(en ? F.Style : F.Style.replace(/\.\s/g, '。'));
+      if (F.Additional) seg.push(F.Additional);
+      if (F.Negative) seg.push(en ? `Avoid: ${neg}` : `避免：${neg}`);
+      return seg.join(en ? ' ' : '');
+    }
 
     // ---- 用模板渲染：逐行替换 {{Field}}，空字段所在整行删除 ----
     const tpl = (state.tpl || DEFAULT_T2I_TPL);
@@ -954,6 +1003,10 @@
 
   function renderPmode() {
     $$('#wbModeSeg [data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === W.pmode));
+    // 输出格式：叙事段落 / 结构标签；仅在文生图模式可用（图生图有自己的清单式输出）
+    $$('#wbOutSeg [data-out]').forEach(b => b.classList.toggle('on', b.dataset.out === W.outStyle));
+    const outSeg = $('#wbOutSeg');
+    if (outSeg) outSeg.style.opacity = W.pmode === 't2i' ? '' : '.4';
     // 视角锚定 / 模板编辑只在文生图模式有意义；图生图模式下隐藏，避免误导
     const anchorRow = $('#wbCamAnchor')?.closest('.cam-anchor-row');
     if (anchorRow) anchorRow.hidden = W.pmode !== 't2i';
@@ -1194,6 +1247,12 @@
     if ((b = t.closest('[data-pm]'))) {
       W.pmode = b.dataset.pm; SV('wbPmode', W.pmode); W.dirty = false;
       reprompt(true); saveDraft(); renderPmode(); toast(W.pmode === 't2i' ? '已切换：文生图（素材按文字描述出词）' : '已切换：图生图（素材按参考图出词）');
+    }
+    if ((b = t.closest('[data-out]'))) {
+      if (W.pmode !== 't2i') { toast('输出格式仅在文生图模式可用'); return; }
+      W.outStyle = b.dataset.out; SV('wbOutStyle', W.outStyle); W.dirty = false;
+      reprompt(true); saveDraft(); renderPmode();
+      toast(W.outStyle === 'narrative' ? '已切换：叙事段落（重心+左右肢+支撑，最能影响出图）' : '已切换：结构标签（Subject/ACTION_ 分字段）');
     }
     if ((b = t.closest('[data-mode]'))) { setMode(b.dataset.mode); render(); }
     if ((b = t.closest('[data-char]'))) { W.char = b.dataset.char; SV('wbChar', W.char); render(); }

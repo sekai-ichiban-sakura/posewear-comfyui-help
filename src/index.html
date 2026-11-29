@@ -515,6 +515,10 @@
           </div>
           <textarea id="wbPrompt" rows="4" aria-labelledby="wbPromptTitle" placeholder="描述你想生成的画面"></textarea>
           <div class="prompt-tools">
+            <div class="seg sm" id="wbOutSeg" role="group" aria-label="输出格式" title="叙事段落：重心+左右肢+支撑关系的连贯句，最能影响出图；结构标签：Subject/ACTION_ 分字段格式">
+              <button type="button" data-out="narrative">叙事段落</button>
+              <button type="button" data-out="struct">结构标签</button>
+            </div>
             <div class="seg sm" role="group" aria-label="提示词语言">
               <button data-pl="en">英文</button>
               <button data-pl="zh">中文</button>
@@ -1139,6 +1143,7 @@
   <script src="recipes.js" defer></script>
   <script src="canvas.js" defer></script>
   <script src="pose-detail.js" defer></script>
+  <script src="pose-narrative-data.js" defer></script>
   <script src="studio.js" defer></script>
   <script src="history.js" defer></script>
 </body>
