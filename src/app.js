@@ -997,7 +997,7 @@
     const groups = groupSelection(items);
     try {
       if (items.length || draft) await (append ? WB.addSelection : WB.setSel)(groups, '', draft);
-      await navigate('studio');
+      await navigate('studio', { imported: true });
       return true;
     } catch {
       toast('素材未能载入，请重试');
@@ -1270,13 +1270,20 @@
   let tabRequest = 0;
   const isWorkspace = tab => tab === 'studio' || tab === 'history';
 
-  function navigate(tab) {
+  function navigate(tab, opts = {}) {
     const hash = '#' + tab;
     if (location.hash !== hash) {
       if (history.state?.galleryItem) history.replaceState(null, '', hash);
       else history.pushState(null, '', hash);
     }
     const openingStudio = tab === 'studio' && st.tab !== 'studio';
+    // 从图库点顶部「工作台」进入时，把已加入组合的素材带进工作台。
+    // 创作台「完整工作台」入口会先自行 setSel，这里用 imported 跳过，避免重复/覆盖。
+    if (openingStudio && !opts.imported && st.sel?.length && window.WB) {
+      const groups = traySelection();
+      const hasItems = Object.values(groups).some(arr => arr.length);
+      if (hasItems) window.WB.setSel(groups, '', null).catch(() => {});
+    }
     const ready = setTab(tab);
     if (openingStudio) $('#stT').focus({ preventScroll: true });
     return ready;
@@ -1485,9 +1492,13 @@
   $('#themeMenu').addEventListener('click', event => {
     const option = event.target.closest('[data-theme-choice]');
     if (!option) return;
-    window.PoseWearTheme.select(option.dataset.themeChoice);
+    const choice = option.dataset.themeChoice;
+    window.PoseWearTheme.select(choice);
     $('#themeMenu').open = false;
     $('#theme').focus({ preventScroll: true });
+    // 即时反馈：让切换结果可见（跟随系统时显示实际解析出的外观）
+    const applied = document.documentElement.dataset.theme === 'dark' ? '深色' : '浅色';
+    toast(choice === 'system' ? `外观：跟随系统（当前${applied}）` : `外观：${applied}`);
   });
   $('#help').onclick = () => {
     const menu = $('#noticeMenu');
