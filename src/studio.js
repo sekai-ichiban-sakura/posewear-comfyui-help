@@ -179,6 +179,8 @@
     poseFix: (() => { try { return LS('wbPoseFix') || {}; } catch { return {}; } })(),
     bm: LS('wbBm') || 'each',
     pl: LS('wbPl') || 'en',
+    // 各语言独立的手动编辑草稿：用户手动删改过的提示词，切换语言时保留，不被自动重算覆盖
+    langDraft: (() => { try { return LS('wbLangDraft') || { en: null, zh: null }; } catch { return { en: null, zh: null }; } })(),
     pmode: LS('wbPmode') || 't2i',
     // 输出格式：narrative=叙事段落（重心/左右肢/支撑，影响出图强）；struct=结构标签（Subject:/ACTION_ 分字段）
     outStyle: LS('wbOutStyle') || 'narrative',
@@ -1254,7 +1256,23 @@
       ($(`#wbPersons [data-rmp="${Math.min(i, W.persons.length - 1)}"]`) || $('#wbPortraitPick')).focus({ preventScroll: true });
     }
     if ((b = t.closest('[data-pick]'))) picker(b.dataset.pick, b);
-    if ((b = t.closest('[data-pl]'))) { W.pl = b.dataset.pl; SV('wbPl', W.pl); reprompt(true); saveDraft(); render(); }
+    if ((b = t.closest('[data-pl]'))) {
+      const newPl = b.dataset.pl;
+      if (newPl === W.pl) return;
+      // 切走前：保存当前语言的手动编辑（dirty 表示用户改过），供切回来时恢复
+      W.langDraft[W.pl] = W.dirty ? $('#wbPrompt').value : null;
+      SV('wbLangDraft', W.langDraft);
+      W.pl = newPl; SV('wbPl', W.pl);
+      // 目标语言：若有手动草稿则恢复它（保留用户删改），否则才用自动生成
+      const cached = W.langDraft[newPl];
+      if (cached != null) {
+        $('#wbPrompt').value = cached;
+        W.dirty = true;
+      } else {
+        reprompt(true);
+      }
+      saveDraft(); render();
+    }
     if ((b = t.closest('[data-pm]'))) {
       W.pmode = b.dataset.pm; SV('wbPmode', W.pmode); W.dirty = false;
       reprompt(true); saveDraft(); renderPmode(); toast(W.pmode === 't2i' ? '已切换：文生图（素材按文字描述出词）' : '已切换：图生图（素材按参考图出词）');
@@ -1316,7 +1334,12 @@
     toast(`已展开 ${W.poses.length} 个角度`);
     render();
   };
-  $('#wbPrompt').oninput = () => { W.dirty = true; saveDraft(); updateStart(); };
+  $('#wbPrompt').oninput = () => {
+    W.dirty = true;
+    W.langDraft[W.pl] = $('#wbPrompt').value;   // 实时记录当前语言的手动编辑
+    SV('wbLangDraft', W.langDraft);
+    saveDraft(); updateStart();
+  };
   $('#wbExtra').oninput = () => { reprompt(); saveDraft(); updateStart(); };
   if ($('#wbNeg')) $('#wbNeg').oninput = () => { reprompt(); saveDraft(); updateStart(); };
   if ($('#wbNegFill')) {
@@ -1330,7 +1353,12 @@
       toast('已填入常用避坑词');
     };
   }
-  $('#wbReP').onclick = () => { reprompt(true); saveDraft(); updateStart(); toast('已按当前选择重新生成提示词'); };
+  $('#wbReP').onclick = () => {
+    reprompt(true);
+    // 重新生成 = 放弃该语言此前的手动编辑，清掉草稿避免切语言时被旧草稿覆盖
+    W.langDraft[W.pl] = null; SV('wbLangDraft', W.langDraft);
+    saveDraft(); updateStart(); toast('已按当前选择重新生成提示词');
+  };
 
   // ---- 文生图模板编辑 ----
   const applyTpl = () => {
