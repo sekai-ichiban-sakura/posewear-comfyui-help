@@ -475,21 +475,35 @@
                 </select>
               </label>
             </div>
-            <label class="lab shot-lab">镜头
-              <select id="wbShot">
-                <option value="auto">自动</option>
-                <option value="closeup">面部特写</option>
-                <option value="half">半身肖像</option>
-                <option value="cowboy">七分身</option>
-                <option value="full">全身构图</option>
-                <option value="lens85">85mm 虚化</option>
-                <option value="lens35">35mm 纪实</option>
-                <option value="low">低机位仰拍</option>
-                <option value="high">高机位俯拍</option>
-              </select>
-            </label>
+              <label class="lab shot-lab">镜头
+                <select id="wbShot">
+                  <option value="auto">自动</option>
+                  <option value="closeup">面部特写</option>
+                  <option value="half">半身肖像</option>
+                  <option value="cowboy">七分身</option>
+                  <option value="full">全身构图</option>
+                  <option value="lens85">85mm 虚化</option>
+                  <option value="lens35">35mm 纪实</option>
+                  <option value="low">低机位仰拍</option>
+                  <option value="high">高机位俯拍</option>
+                </select>
+              </label>
+            </div>
+            <div class="row q2 cam-anchor-row">
+              <label class="lab shot-lab" title="视角锚定：独立于镜头构图，作为 ACTION_CAM 的前置锚定，与镜头相互辅助">视角锚定
+                <select id="wbCamAnchor">
+                  <option value="auto">自动（不锚定）</option>
+                  <option value="eye">平视视角</option>
+                  <option value="low">低角度仰拍</option>
+                  <option value="high">高角度俯拍</option>
+                  <option value="bird">鸟瞰俯拍</option>
+                  <option value="worm">贴地仰拍</option>
+                  <option value="dutch">斜角镜头</option>
+                  <option value="over shoulder">过肩视角</option>
+                </select>
+              </label>
+            </div>
           </div>
-        </div>
 
         <section class="prompt-panel" aria-labelledby="wbPromptTitle">
           <div class="sh"><b id="wbPromptTitle">生图提示词</b>
@@ -516,6 +530,18 @@
               </div>
             </details>
             <button class="sm ghost" id="wbReP" type="button">重置</button>
+            <details class="tpl-edit" id="wbTplBox">
+              <summary class="sm ghost" title="编辑文生图提示词的组合模板">模板</summary>
+              <div class="tpl-pop">
+                <p class="mu">用占位符自由组合。文生图模式专用，即时生效并存本地。</p>
+                <textarea id="wbTpl" rows="9" spellcheck="false" aria-label="提示词模板"></textarea>
+                <div class="tpl-ph" id="wbTplPh"></div>
+                <div class="tpl-acts">
+                  <button type="button" class="sm" id="wbTplApply">应用</button>
+                  <button type="button" class="sm ghost" id="wbTplReset">恢复默认</button>
+                </div>
+              </div>
+            </details>
           </div>
         </section>
 

@@ -12,7 +12,9 @@ export function localEngine(env) {
       origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash) throw Error('POSEWEAR_LOCAL_URL must be a loopback origin');
   const preset = name === 'comfyui' && !env.POSEWEAR_COMFY_WORKFLOW;
   const workflow = preset ? new URL('../docs/comfyui/img2img-api.json',import.meta.url) : env.POSEWEAR_COMFY_WORKFLOW;
-  return {name,origin:origin.origin,workflow,preset};
+  // 文生图（无参考图）时使用内置 txt2img 工作流；仅 preset 模式下自动切换。
+  const workflowT2I = preset ? new URL('../docs/comfyui/txt2img-api.json',import.meta.url) : null;
+  return {name,origin:origin.origin,workflow,preset,workflowT2I};
 }
 
 async function upstream(engine, path, signal, init = {}) {
@@ -38,13 +40,15 @@ function workflowSlots(graph, count) {
   return {prompts, images, output:outputs[0][0]};
 }
 async function comfyImage(engine, form, signal) {
-  const graph = JSON.parse(await readFile(engine.workflow,'utf8'));
-  const refs = form.getAll('image[]'), slots = workflowSlots(graph,refs.length);
+  const refs = form.getAll('image[]');
+  const t2i = refs.length===0 && engine.workflowT2I;
+  const graph = JSON.parse(await readFile(t2i ? engine.workflowT2I : engine.workflow,'utf8'));
+  const slots = workflowSlots(graph,refs.length);
   if (engine.preset) graph['1'].inputs.ckpt_name = form.get('checkpoint');
   for (const node of slots.prompts) node.inputs[promptField(node)]=form.get('prompt');
   if (form.has('size')) {
     const [width,height]=form.get('size').split('x').map(Number);
-    if (engine.preset) {
+    if (engine.preset && !t2i) {
       // The bundled graph connects LoadImage (2) directly to VAEEncode (5) in Auto mode.
       graph['9'] = {class_type:'ImageScale',inputs:{image:['2',0],upscale_method:'lanczos',width,height,crop:'center'}};
       graph['5'].inputs.pixels = ['9',0];
@@ -111,7 +115,9 @@ export async function localRequest(engine,request) {
     if (engine.preset) {
       const checkpoint = form.get('checkpoint');
       if (typeof checkpoint !== 'string' || !checkpoint.trim()) return new Response('Select a ComfyUI checkpoint.',{status:400});
-      if (form.getAll('image[]').length !== 1) return new Response('The ComfyUI preset needs one reference image.',{status:400});
+      // preset 支持两种：0 张参考图 → txt2img；1 张 → img2img；其余数量需自定义工作流。
+      const refCount = form.getAll('image[]').length;
+      if (refCount > 1) return new Response('The ComfyUI preset supports one reference image or none (text-to-image). Use a custom workflow for more.',{status:400});
       if (form.has('size') && !/^[1-9]\d*x[1-9]\d*$/.test(form.get('size'))) return new Response('Invalid image size.',{status:400});
     }
     let image;

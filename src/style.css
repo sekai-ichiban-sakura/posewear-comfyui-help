@@ -5769,6 +5769,67 @@ body.studio .top {
   background: var(--sf);
 }
 
+/* 文生图模板编辑器 */
+.tpl-edit {
+  position: relative;
+}
+.tpl-edit > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.tpl-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 26;
+  width: 360px;
+  max-width: 88vw;
+  padding: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  box-shadow: var(--sh2);
+}
+.tpl-pop p.mu {
+  margin: 0 0 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: .7;
+}
+.tpl-pop textarea {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.tpl-ph {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+.tpl-ph button {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--sf);
+  color: var(--tx2);
+  border: 1px solid var(--line2);
+  cursor: pointer;
+}
+.tpl-ph button:hover {
+  color: var(--tx);
+  border-color: var(--line);
+}
+.tpl-acts {
+  display: flex;
+  gap: 6px;
+}
+.tpl-acts .sm { flex: 1; }
+.cam-anchor-row { margin-top: 8px; }
+
 .quick,
 .adv,
 .st-r .hist {

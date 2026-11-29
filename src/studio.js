@@ -83,6 +83,52 @@
     high: ['high-angle shot looking down from above with clear spatial depth', '高机位俯拍视角，强化画面空间纵深'],
   };
 
+  // 视角锚定：独立于构图（SHOTS），作为镜头板块的前置锚定，与镜头相互辅助。
+  // [id, 中文, en, zh]
+  const CAM_ANCHORS = {
+    auto:   ['自动', '', ''],
+    eye:    ['平视视角', 'eye-level camera angle, lens parallel to the ground at subject height',
+             '平视视角，镜头与地面平行、与被摄者视线等高'],
+    low:    ['低角度仰拍', 'low-angle camera shot looking up at the subject from below',
+             '低角度仰拍，镜头位于主体下方朝上取景'],
+    high:   ['高角度俯拍', 'high-angle camera shot looking down at the subject from above',
+             '高角度俯拍，镜头位于主体上方朝下取景'],
+    bird:   ['鸟瞰俯拍', 'bird\'s-eye view camera looking straight down from overhead',
+             '鸟瞰俯拍，镜头从正上方向下垂直取景'],
+    worm:   ['贴地仰拍', 'worm\'s-eye view camera at ground level looking sharply up',
+             '贴地仰拍，镜头贴近地面向上取景'],
+    dutch:  ['斜角镜头', 'dutch angle camera tilt, horizon deliberately slanted',
+             '斜角镜头，画面地平线刻意倾斜'],
+    'over shoulder': ['过肩视角', 'over-the-shoulder camera perspective',
+             '过肩视角，从主体肩后取景'],
+  };
+
+  // 文生图默认模板：Subject → Outfit → ACTION_CAM(视角锚定+镜头) → ACTION_POSE(姿势) → Style
+  const DEFAULT_T2I_TPL = [
+    'Subject: {{Subject}}',
+    'Outfit: {{Outfit}}',
+    'ACTION_CAM: {{CamAnchor}}{{Camera}}',
+    'ACTION_POSE: {{Pose}}',
+    '{{Expression}}',
+    '{{Materials}}',
+    '{{Style}}',
+    '{{Additional}}',
+    '{{Negative}}',
+  ].join('\n');
+
+  const TPL_FIELDS = [
+    ['Subject', '人物外貌（含内置描述/自定义）'],
+    ['Outfit', '服装描述'],
+    ['CamAnchor', '视角锚定（平视/俯拍等）'],
+    ['Camera', '镜头构图（特写/全身等）'],
+    ['Pose', '姿势描述'],
+    ['Expression', '表情描述'],
+    ['Materials', '其他素材（场景/光影/道具/家具）'],
+    ['Style', '风格'],
+    ['Additional', '补充文字'],
+    ['Negative', '负面提示词'],
+  ];
+
   const DEFAULT_NEG = {
     en: 'malformed hands, extra fingers, fused limbs, distorted anatomy, watermark, text, logo, blurry, low quality',
     zh: '畸形手指、多余肢体、人体比例失真、水印、文字、边框、模糊、低画质',
@@ -112,9 +158,16 @@
     charTxt: LS('wbCharTxt') || '',
     style: LS('wbStyle') || 'keep',
     shot: LS('wbShot') || 'auto',
+    camAnchor: LS('wbCamAnchor') || 'auto',
     bm: LS('wbBm') || 'each',
     pl: LS('wbPl') || 'en',
     pmode: LS('wbPmode') || 't2i',
+    tpl: (() => {
+      const saved = LS('wbTpl');
+      // 旧默认模板（无 Subject:/Outfit: 前缀）自动升级到新结构；用户自定义模板不触碰。
+      const legacyDefault = '{{Subject}}\n{{Outfit}}\nACTION_CAM: {{CamAnchor}}{{Camera}}\nACTION_POSE: {{Pose}}\n{{Expression}}\n{{Materials}}\n{{Style}}\n{{Additional}}\n{{Negative}}';
+      return !saved || saved === legacyDefault ? DEFAULT_T2I_TPL : saved;
+    })(),
     keepBg: LS('wbKeepBg') ?? true,
     busy: null,
     dirty: false,
@@ -135,6 +188,8 @@
     if (W.dirty) $('#wbPrompt').value = savedDraft.prompt;
   }
   if ($('#wbShot') && Object.hasOwn(SHOTS, W.shot)) $('#wbShot').value = W.shot;
+  if ($('#wbCamAnchor') && Object.hasOwn(CAM_ANCHORS, W.camAnchor)) $('#wbCamAnchor').value = W.camAnchor;
+  if ($('#wbTpl')) $('#wbTpl').value = W.tpl;
 
   function saveDraft() {
     SV('wbDraft', {
@@ -288,52 +343,68 @@
     const style = STYLES.find(s => s[0] === state.style) || STYLES[0];
     const shotEntry = SHOTS[state.shot || 'auto'] || SHOTS.auto;
     const shotText = shotEntry[en ? 0 : 1];
+    const anchorEntry = CAM_ANCHORS[state.camAnchor] || CAM_ANCHORS.auto;
+    const anchorText = anchorEntry[en ? 1 : 2];
     const ch = CHARS.find(c => c[0] === state.char) || CHARS[0];
     const extra = [state.extra ?? $('#wbExtra').value.trim(),
       state === W ? (window.PoseWearCanvas?.linkedNotesText?.() || '') : ''].filter(Boolean).join('\n');
     const neg = state.neg ?? ($('#wbNeg')?.value || '').trim();
-    const lines = [];
 
-    // Subject: library portraits give a full textual appearance; otherwise use the built-in presets.
     // Strip image-reference wording baked into the source portrait descriptions.
     const cleanRefWording = (s, lang) => lang === 'en'
       ? s.replace(/,?\s*(consistent facial features,\s*)?face reference\s*$/i, '')
            .replace(/,\s*consistent facial features\s*$/i, '')
       : s.replace(/[，。]?\s*(作为人物面部参考[，。]?\s*)?保持五官和脸型一致\s*$/u, '')
            .replace(/[，。]\s*作为人物面部参考\s*$/u, '');
+
+    // ---- 各占位符的文本（全部为纯文字描述，无图生图/参考图话术）----
+    const F = {};
+
+    // Subject：人物外貌
     const personDescs = state.persons.map(p => {
       const it = p.k && A.ITEMS[p.k] ? A.ITEMS[p.k] : null;
       return it ? cleanRefWording(A.prompt(it, state.pl), state.pl) : '';
     }).filter(Boolean);
+    let subject;
     if (personDescs.length) {
-      lines.push(en
-        ? `Subject: ${personDescs.join('; ')}. One single adult subject, consistent appearance throughout.`
-        : `人物：${personDescs.join('；')}。画面中只有一位成年主体，外观保持一致。`);
+      subject = en
+        ? `${personDescs.join('; ')}. One single adult subject, consistent appearance throughout.`
+        : `${personDescs.join('；')}。画面中只有一位成年主体，外观保持一致。`;
     } else if (state.mode === 'gen' && state.char === 'custom' && state.charTxt.trim()) {
-      lines.push(en ? `Subject: ${state.charTxt.trim()}.` : `人物：${state.charTxt.trim()}。`);
+      subject = state.charTxt.trim();
     } else {
-      lines.push(en ? `Subject: ${ch[2] || 'an adult model'}.` : `人物：${ch[3] || '一位成年模特'}。`);
+      subject = en ? (ch[2] || 'an adult model') : (ch[3] || '一位成年模特');
     }
+    F.Subject = subject;
 
-    // Outfit: item descriptions read as plain text, no mannequin / "from the image" phrasing.
+    // Outfit：服装
     const outfitDescs = state.garments.map(g => {
       const it = g.kind === 'lib' && A.ITEMS[g.k] ? A.ITEMS[g.k] : null;
       if (it) return A.prompt(it, state.pl).replace(/^[^\s,，。]*(outfit|套裝|套装)[,，]\s*/i, '');
       return g.name || '';
     }).filter(Boolean);
-    if (outfitDescs.length) {
-      lines.push(en
-        ? `Outfit: ${outfitDescs.join('; ')}. The clothing fits naturally with realistic fabric drape and folds.`
-        : `服装：${outfitDescs.join('；')}。衣物贴合自然，面料垂坠与褶皱真实。`);
-    }
+    F.Outfit = outfitDescs.length
+      ? (en
+          ? `${outfitDescs.join('; ')}. The clothing fits naturally with realistic fabric drape and folds.`
+          : `${outfitDescs.join('；')}。衣物贴合自然，面料垂坠与褶皱真实。`)
+      : '';
 
-    // Pose: use the pose wording itself, strip the "reproduce the sketch/depth" guidance.
+    // CamAnchor：视角锚定（独立于镜头构图，作为镜头板块前置锚定）
+    // 自带尾随分隔符，便于与紧随的 {{Camera}} 自然拼接（模板里两者相邻）。
+    F.CamAnchor = anchorText ? anchorText + (en ? ', ' : '，') : '';
+
+    // Camera：镜头构图
+    let camText = shotText || '';
+    if (sheet) {
+      camText = en
+        ? `a character turnaround sheet with ${groups.length} evenly spaced panels, one pose per panel, no text`
+        : `角色设定图，同一张图中均匀排列 ${groups.length} 格，每格一个姿势，不写文字`;
+    }
+    F.Camera = camText;
+
+    // Pose：姿势
+    let poseText = '';
     if (groups.length) {
-      if (sheet) {
-        lines.push(en
-          ? `Pose: a character turnaround sheet with ${groups.length} evenly spaced panels in one image, one pose per panel, the same subject and outfit across all panels, no text.`
-          : `姿势：在同一张图中均匀排列 ${groups.length} 格角色设定图，每格一个姿势，人物与服装保持一致，不写文字。`);
-      }
       const poses = groups.map(g => g[0]).map(ref => {
         const it = A.ITEMS[ref.k];
         if (!it) return '';
@@ -342,38 +413,58 @@
         const av = angle ? (en ? (ANG_EN[angle.zh] || angle.en || angle.zh) : angle.zh) : '';
         return [base, it.lineEn || it.line, av].filter(Boolean).join(en ? ', ' : '，');
       }).filter(Boolean);
-      if (poses.length) lines.push(en
-        ? `Pose: ${poses.join('; ')}. Natural body language, believable weight and limb placement.`
-        : `姿势：${poses.join('；')}。肢体语言自然，重心与四肢位置合理。`);
+      poseText = poses.length
+        ? `${poses.join('; ')}. ${en ? 'Natural body language, believable weight and limb placement.' : '肢体语言自然，重心与四肢位置合理。'}`
+        : '';
     }
+    F.Pose = poseText;
 
-    // Expression.
+    // Expression：表情
     const exprs = state.exprs.map(e => A.ITEMS[e.k]).filter(Boolean)
       .map(it => en ? (it.en || it.zh) : (it.zh || it.en));
-    if (exprs.length) lines.push(en
-      ? `Expression: ${exprs.join('; ')}.`
-      : `表情：${exprs.join('；')}。`);
+    F.Expression = exprs.length ? exprs.join('; ') : '';
 
-    // Extra materials (scene / lighting / hair / prop / furniture) are already plain descriptions.
-    const materials = state.extraRefs.map(ref => {
+    // Materials：其他素材（场景/光影/道具/家具），本身就是纯描述
+    F.Materials = state.extraRefs.map(ref => {
       const it = A.ITEMS[ref.k];
-      if (!it) return '';
-      return A.prompt(it, state.pl);
-    }).filter(Boolean);
-    lines.push(...materials);
+      return it ? A.prompt(it, state.pl) : '';
+    }).filter(Boolean).join(en ? '; ' : '；');
 
-    if (shotText) lines.push(en ? `Camera: ${shotText}` : `镜头：${shotText}`);
-    // "keep" style refers to an original photo; neutralise it for txt2img.
+    // Style
     const styleLine = state.style === 'keep'
       ? (en ? 'photorealistic, high-end fashion photography, natural lighting, sharp focus' : '写实摄影质感，自然光线，清晰锐利')
       : (en ? style[2] : style[3]);
-    lines.push(en
-      ? `Style: ${styleLine}. Highly detailed, best quality, coherent composition. No text, no watermark, no borders.`
-      : `风格：${styleLine}。高细节，最佳画质，构图协调。不要文字、水印或边框。`);
+    F.Style = `${styleLine}. ${en ? 'Highly detailed, best quality, coherent composition. No text, no watermark, no borders.' : '高细节，最佳画质，构图协调。不要文字、水印或边框。'}`;
 
-    if (extra) lines.push(en ? `Additional: ${extra}` : `补充：${extra}`);
-    if (neg) lines.push(en ? `Negative prompt: ${neg}` : `负面提示词：${neg}`);
-    return lines.join('\n');
+    F.Additional = extra || '';
+    F.Negative = neg ? `${en ? 'Negative prompt' : '负面提示词'}: ${neg}` : '';
+
+    // ---- 用模板渲染：逐行替换 {{Field}}，空字段所在整行删除 ----
+    const tpl = (state.tpl || DEFAULT_T2I_TPL);
+    const lines = tpl.split('\n').map(line => {
+      let out = line.replace(/\{\{(\w+)\}\}/g, (m, key) => F[key] ?? m);
+      return out;
+    }).filter(line => {
+      // 若该行只有占位符内容且全部为空，则丢弃；保留含固定文字（如 "ACTION_CAM:"）但值为空的行由下面再清理
+      const stripped = line.replace(/\{\{(\w+)\}\}/g, (m, key) => F[key] ?? m);
+      return stripped.trim().length > 0;
+    });
+
+    // 清理形如 "ACTION_CAM: " / "ACTION_POSE: " 这类标签后为空的行
+    const cleaned = lines.filter(line => {
+      const m = line.match(/^\s*[A-Za-z_][\w ]*:\s*$/);
+      return !m;
+    });
+
+    // CamAnchor 与 Camera 同行时，避免 ", " / "，" 出现在行首或重复标点
+    return cleaned.map(line => line
+      .replace(/:\s*[,，]\s*/g, ': ')
+      .replace(/^\s*[,，]\s*/, '')
+      .replace(/[,，]\s*[,，]/g, ', ')
+      .replace(/[,，]\s*$/, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+    ).join('\n');
   }
 
   function compose(poseSet, state = W) {
@@ -822,6 +913,11 @@
 
   function renderPmode() {
     $$('#wbModeSeg [data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === W.pmode));
+    // 视角锚定 / 模板编辑只在文生图模式有意义；图生图模式下隐藏，避免误导
+    const anchorRow = $('#wbCamAnchor')?.closest('.cam-anchor-row');
+    if (anchorRow) anchorRow.hidden = W.pmode !== 't2i';
+    const tplBox = $('#wbTplBox');
+    if (tplBox) tplBox.hidden = W.pmode !== 't2i';
     // 文生图模式：禁用「复制时附参考图」（该模式下复制只输出纯文字，图片链接无意义）。
     const box = $('#copyRefs');
     if (box) {
@@ -840,6 +936,12 @@
         }
         hint.textContent = W.pmode === 't2i' ? '（文生图模式不附链接）' : '';
       }
+    }
+    // 模板占位符按钮（一次性）
+    const ph = $('#wbTplPh');
+    if (ph && !ph.childElementCount) {
+      ph.innerHTML = TPL_FIELDS.map(([k, desc]) =>
+        `<button type="button" data-tpl-ph="${k}" title="${esc(desc)}">{{${k}}}</button>`).join('');
     }
   }
 
@@ -1034,7 +1136,12 @@
     } else if (e.target.id === 'wbShot') {
       W.shot = Object.hasOwn(SHOTS, e.target.value) ? e.target.value : 'auto';
       SV('wbShot', W.shot);
-      render();
+      reprompt();
+    } else if (e.target.id === 'wbCamAnchor') {
+      W.camAnchor = Object.hasOwn(CAM_ANCHORS, e.target.value) ? e.target.value : 'auto';
+      SV('wbCamAnchor', W.camAnchor);
+      reprompt(true);
+      toast(`视角锚定：${CAM_ANCHORS[W.camAnchor][1]}`);
     } else if (e.target.id === 'wbKeepBg') {
       W.keepBg = e.target.checked;
       SV('wbKeepBg', W.keepBg);
@@ -1065,6 +1172,38 @@
     };
   }
   $('#wbReP').onclick = () => { reprompt(true); saveDraft(); updateStart(); toast('已按当前选择重新生成提示词'); };
+
+  // ---- 文生图模板编辑 ----
+  const applyTpl = () => {
+    const val = $('#wbTpl')?.value ?? '';
+    W.tpl = val.trim() ? val : DEFAULT_T2I_TPL;
+    SV('wbTpl', W.tpl);
+    W.dirty = false;
+    reprompt(true);
+    saveDraft();
+    toast('模板已应用');
+  };
+  $('#wbTplApply')?.addEventListener('click', applyTpl);
+  $('#wbTplReset')?.addEventListener('click', () => {
+    W.tpl = DEFAULT_T2I_TPL;
+    if ($('#wbTpl')) $('#wbTpl').value = W.tpl;
+    SV('wbTpl', W.tpl);
+    W.dirty = false;
+    reprompt(true);
+    saveDraft();
+    toast('已恢复默认模板');
+  });
+  $('#wbTplPh')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-tpl-ph]');
+    if (!b) return;
+    const ta = $('#wbTpl');
+    const token = `{{${b.dataset.tplPh}}}`;
+    const s = ta.selectionStart, t = ta.selectionEnd;
+    ta.value = ta.value.slice(0, s) + token + ta.value.slice(t);
+    const pos = s + token.length;
+    ta.focus();
+    ta.setSelectionRange(pos, pos);
+  });
 
   function resolvedStudioRefs(inputs = W, lang = W.pl) {
     const publicSite = document.querySelector('link[rel=canonical]')?.href || location.origin + '/';
@@ -1833,6 +1972,7 @@
       ar,
       lang: state.pl,
       bm: state.bm,
+      pmode: state.pmode ?? W.pmode,
     };
   }
 
@@ -1889,7 +2029,9 @@
       while (next < batch.jobs.length && !signal.aborted) {
         const job = batch.jobs[next++];
         try {
-          const items = [...batch.persons, ...batch.garments, ...job.set, ...batch.exprs, ...batch.extraRefs];
+          // 文生图模式：素材只用于出词，绝不作为参考图上传（云端走 generations、本地走 txt2img）。
+          const t2i = (batch.pmode ?? W.pmode) === 't2i';
+          const items = t2i ? [] : [...batch.persons, ...batch.garments, ...job.set, ...batch.exprs, ...batch.extraRefs];
           const imgs = await Promise.all(items.map(imageFor));
           signal.throwIfAborted();
           stage(total > 1 ? `模型正在绘制… 共 ${total} 张` : '模型正在绘制…');
