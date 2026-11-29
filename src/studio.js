@@ -822,6 +822,25 @@
 
   function renderPmode() {
     $$('#wbModeSeg [data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === W.pmode));
+    // 文生图模式：禁用「复制时附参考图」（该模式下复制只输出纯文字，图片链接无意义）。
+    const box = $('#copyRefs');
+    if (box) {
+      box.disabled = W.pmode === 't2i';
+      const label = box.closest('label');
+      if (label) {
+        label.title = W.pmode === 't2i'
+          ? '文生图模式：复制仅输出纯提示词，不附参考图链接'
+          : '图生图模式：复制时可附上素材链接';
+        let hint = label.querySelector('.pmode-hint');
+        if (!hint) {
+          hint = document.createElement('small');
+          hint.className = 'pmode-hint';
+          hint.style.cssText = 'display:block;font-size:11px;opacity:.6;margin-top:2px';
+          label.appendChild(hint);
+        }
+        hint.textContent = W.pmode === 't2i' ? '（文生图模式不附链接）' : '';
+      }
+    }
   }
 
   function render() {
@@ -1071,7 +1090,8 @@
     const style = STYLES.find(s => s[0] === W.style) || STYLES[0];
     const shotEntry = SHOTS[W.shot || 'auto'] || SHOTS.auto;
     const ch = CHARS.find(c => c[0] === W.char) || CHARS[0];
-    const refs = resolvedStudioRefs(W, 'en');
+    // 文生图：不解析/输出任何参考图链接（MJ 前缀、JSON references）。
+    const refs = W.pmode === 't2i' ? [] : resolvedStudioRefs(W, 'en');
 
     if (fmt === 'json') {
       return JSON.stringify(
@@ -1134,6 +1154,8 @@
   }
 
   function copyStudioBrief(text, inputs, lang) {
+    // 文生图模式：素材只作文字描述，复制时绝不附加参考图链接。
+    if (W.pmode === 't2i') return A.copy(text, '提示词');
     if (!$('#copyRefs').checked) return A.copy(text, '提示词');
     const selected = [
       ...(inputs.persons || []),
