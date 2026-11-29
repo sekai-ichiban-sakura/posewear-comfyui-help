@@ -530,6 +530,16 @@
               </div>
             </details>
             <button class="sm ghost" id="wbReP" type="button">重置</button>
+            <details class="tpl-edit" id="wbPoseFixBox">
+              <summary class="sm ghost" title="补充姿势描述，补全上游标注遗漏的腿部动作">姿势细节</summary>
+              <div class="tpl-pop posefix-pop">
+                <p class="mu">为姿势补充肢体描述（含标注遗漏的腿部动作）。留空则用内置增强，改动即时生效并存本地。</p>
+                <div id="wbPoseFixList" class="posefix-list"></div>
+                <div class="tpl-acts">
+                  <button type="button" class="sm ghost" id="wbPoseFixClear">清除全部补充</button>
+                </div>
+              </div>
+            </details>
             <details class="tpl-edit" id="wbTplBox">
               <summary class="sm ghost" title="编辑文生图提示词的组合模板">模板</summary>
               <div class="tpl-pop">
@@ -1122,6 +1132,7 @@
   <script src="board-export.js" defer></script>
   <script src="recipes.js" defer></script>
   <script src="canvas.js" defer></script>
+  <script src="pose-detail.js" defer></script>
   <script src="studio.js" defer></script>
   <script src="history.js" defer></script>
 </body>

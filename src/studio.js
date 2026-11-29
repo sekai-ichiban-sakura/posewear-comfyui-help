@@ -159,6 +159,8 @@
     style: LS('wbStyle') || 'keep',
     shot: LS('wbShot') || 'auto',
     camAnchor: LS('wbCamAnchor') || 'auto',
+    // 用户对单个姿势的补充描述：{ [poseId]: { zh, en } }，覆盖内置增强
+    poseFix: (() => { try { return LS('wbPoseFix') || {}; } catch { return {}; } })(),
     bm: LS('wbBm') || 'each',
     pl: LS('wbPl') || 'en',
     pmode: LS('wbPmode') || 't2i',
@@ -405,11 +407,21 @@
     // Pose：姿势
     let poseText = '';
     if (groups.length) {
+      const builtinFix = window.POSE_DETAIL_FIX || {};
       const poses = groups.map(g => g[0]).map(ref => {
         const it = A.ITEMS[ref.k];
         if (!it) return '';
         const angle = it.angles?.[ref.ai ?? it.ai];
-        const base = en ? (it.en || it.zh) : (it.zh || it.en);
+        // 优先级：用户自定义补充 > 内置看图增强 > 上游原始标注
+        const custom = state.poseFix?.[it.id];
+        const fix = (custom && (custom[en ? 'en' : 'zh'] || '').trim())
+          ? custom
+          : builtinFix[it.id];
+        // 有增强文案时直接用（它已含完整的手+腿+躯干描述），否则回退到原始标注。
+        // 用户只填了一种语言时，另一种语言继续用内置/原始，避免空洞。
+        const base = fix && (fix[en ? 'en' : 'zh'] || '').trim()
+          ? fix[en ? 'en' : 'zh'].trim()
+          : (en ? (it.en || it.zh) : (it.zh || it.en));
         const av = angle ? (en ? (ANG_EN[angle.zh] || angle.en || angle.zh) : angle.zh) : '';
         return [base, it.lineEn || it.line, av].filter(Boolean).join(en ? ', ' : '，');
       }).filter(Boolean);
@@ -943,6 +955,45 @@
       ph.innerHTML = TPL_FIELDS.map(([k, desc]) =>
         `<button type="button" data-tpl-ph="${k}" title="${esc(desc)}">{{${k}}}</button>`).join('');
     }
+    renderPoseFix();
+  }
+
+  // 姿势细节面板：列出当前组合里的姿势，允许逐条补充中英文肢体描述。
+  function renderPoseFix() {
+    const list = $('#wbPoseFixList');
+    if (!list) return;
+    const box = $('#wbPoseFixBox');
+    if (box) box.hidden = W.pmode !== 't2i';
+    const builtin = window.POSE_DETAIL_FIX || {};
+    // 去重：一个姿势 id + 角度只出现一次
+    const seen = new Set();
+    const items = [];
+    for (const ref of W.poses) {
+      const it = A.ITEMS[ref.k];
+      if (!it || it.type !== 'pose') continue;
+      const key = it.id + '#' + (ref.ai ?? it.ai ?? 0);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({ id: it.id, label: it.zh || it.en || it.id, ref, it });
+    }
+    if (!items.length) {
+      list.innerHTML = '<p class="mu">当前组合里还没有姿势，先从姿势库选一个。</p>';
+      return;
+    }
+    list.innerHTML = items.map(({ id, label, it }) => {
+      const custom = W.poseFix[id] || {};
+      const fix = builtin[id];
+      const baseZh = custom.zh || fix?.zh || it.zh || '';
+      const baseEn = custom.en || fix?.en || it.en || '';
+      const hasCustom = !!(custom.zh || custom.en);
+      const badge = fix ? '<em class="posefix-badge">已增强</em>' : '';
+      const customBadge = hasCustom ? '<em class="posefix-badge mine">已自定义</em>' : '';
+      return `<div class="posefix-item" data-pose-id="${esc(id)}">
+        <div class="posefix-name">${esc(label)}${badge}${customBadge}</div>
+        <label>中文<textarea rows="2" data-pfix="zh" spellcheck="false" placeholder="补充腿部/肢体动作，留空用内置增强">${esc(baseZh)}</textarea></label>
+        <label>English<textarea rows="2" data-pfix="en" spellcheck="false" placeholder="leg / limb details, leave blank for built-in">${esc(baseEn)}</textarea></label>
+      </div>`;
+    }).join('');
   }
 
   function render() {
@@ -1205,23 +1256,70 @@
     ta.setSelectionRange(pos, pos);
   });
 
+  // 姿势细节：输入即保存（按姿势 id），并重出提示词
+  let poseFixTimer = null;
+  $('#wbPoseFixList')?.addEventListener('input', e => {
+    const ta = e.target.closest('[data-pfix]');
+    if (!ta) return;
+    const item = ta.closest('.posefix-item');
+    const id = item?.dataset.poseId;
+    if (!id) return;
+    const lang = ta.dataset.pfix;
+    if (!W.poseFix[id]) W.poseFix[id] = {};
+    W.poseFix[id][lang] = ta.value;
+    SV('wbPoseFix', W.poseFix);
+    clearTimeout(poseFixTimer);
+    poseFixTimer = setTimeout(() => {
+      // 标记「已自定义」，并即时刷新提示词
+      item.querySelectorAll('.posefix-badge.mine').forEach(b => b.remove());
+      if ((W.poseFix[id].zh || W.poseFix[id].en || '').trim()) {
+        const badge = document.createElement('em');
+        badge.className = 'posefix-badge mine';
+        badge.textContent = '已自定义';
+        item.querySelector('.posefix-name')?.appendChild(badge);
+      }
+      W.dirty = false;
+      reprompt(true);
+    }, 180);
+  });
+  $('#wbPoseFixClear')?.addEventListener('click', () => {
+    if (!Object.keys(W.poseFix).length) { toast('当前没有自定义补充'); return; }
+    W.poseFix = {};
+    SV('wbPoseFix', W.poseFix);
+    renderPoseFix();
+    W.dirty = false;
+    reprompt(true);
+    toast('已清除全部姿势补充，恢复内置增强');
+  });
+
   // 模板面板改为固定定位，脱离右侧栏 .st-r 的 overflow:auto 裁切。
   // 打开时按「模板」按钮位置算坐标，并夹在视口内，保证左右与上下都不被切掉。
-  function positionTplPop() {
-    const box = $('#wbTplBox'), pop = box?.querySelector('.tpl-pop');
-    if (!box || !pop || !box.open) return;
-    const btn = box.querySelector('summary').getBoundingClientRect();
-    const vw = innerWidth, vh = innerHeight;
-    const pw = pop.offsetWidth, ph = pop.offsetHeight;
-    let left = Math.max(12, Math.min(btn.right - pw, vw - pw - 12));
-    let top = btn.top - ph - 6;
-    if (top < 12) top = btn.bottom + 6;
-    if (top + ph > vh - 12) top = Math.max(12, vh - ph - 12);
-    pop.style.left = Math.round(left) + 'px';
-    pop.style.top = Math.round(top) + 'px';
+  function positionTplPop(box) {
+    // 传入具体的 details；未传时对所有打开的 .tpl-edit 重新定位
+    const boxes = box ? [box] : $$('.tpl-edit');
+    for (const b of boxes) {
+      if (!b.open) continue;
+      const pop = b.querySelector('.tpl-pop');
+      if (!pop) continue;
+      const btn = b.querySelector('summary').getBoundingClientRect();
+      const vw = innerWidth, vh = innerHeight;
+      const pw = pop.offsetWidth, ph = pop.offsetHeight;
+      let left = Math.max(12, Math.min(btn.right - pw, vw - pw - 12));
+      let top = btn.top - ph - 6;
+      if (top < 12) top = btn.bottom + 6;
+      if (top + ph > vh - 12) top = Math.max(12, vh - ph - 12);
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+    }
   }
-  $('#wbTplBox')?.addEventListener('toggle', positionTplPop);
-  window.addEventListener('resize', () => { if ($('#wbTplBox')?.open) positionTplPop(); });
+  $$('.tpl-edit').forEach(b => b.addEventListener('toggle', () => {
+    // 浮层均为固定定位、会互相重叠：同一时间只允许一个打开。
+    if (b.open) {
+      $$('.tpl-edit').forEach(other => { if (other !== b && other.open) other.open = false; });
+    }
+    positionTplPop(b);
+  }));
+  window.addEventListener('resize', () => positionTplPop());
 
   function resolvedStudioRefs(inputs = W, lang = W.pl) {
     const publicSite = document.querySelector('link[rel=canonical]')?.href || location.origin + '/';
