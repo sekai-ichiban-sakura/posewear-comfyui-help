@@ -176,16 +176,24 @@
     toast('已复制' + (label ? `「${label}」` : ''));
   }
 
-  // Copied references use the public deployment origin, including when previewing locally.
-  const publicSite = document.querySelector('link[rel=canonical]').href;
+  // 所有复制提示词的入口统一只输出文字，不追加参考图链接（文生图工作流不需要图片 URL）。
   const copyRefs = $('#copyRefs');
-  copyRefs.checked = LS('copyRefs') !== false;
-  copyRefs.onchange = () => SV('copyRefs', copyRefs.checked);
+  if (copyRefs) {
+    copyRefs.checked = false;
+    copyRefs.disabled = true;
+    copyRefs.setAttribute('title', '已统一关闭：复制提示词不再附带参考图链接');
+    const prefLabel = copyRefs.closest('label');
+    if (prefLabel) {
+      prefLabel.title = '复制提示词仅输出文字，不附参考图链接';
+      const hint = document.createElement('small');
+      hint.style.cssText = 'display:block;font-size:11px;opacity:.6;margin-top:2px';
+      hint.textContent = '（已统一关闭附链接）';
+      prefLabel.appendChild(hint);
+    }
+  }
 
   function copyBrief(text, items, lang, label) {
-    if (!copyRefs.checked) return copy(text, label);
-    const refs = items.map(it => it && PoseWearReferences.reference(it, it.ai ?? 0, publicSite, lang, AH || publicSite));
-    return copy(PoseWearReferences.formatBrief(text, refs, lang), label);
+    return copy(text, label);
   }
 
   function counts() {

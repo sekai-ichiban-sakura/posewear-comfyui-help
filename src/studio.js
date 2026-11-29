@@ -1090,8 +1090,8 @@
     const style = STYLES.find(s => s[0] === W.style) || STYLES[0];
     const shotEntry = SHOTS[W.shot || 'auto'] || SHOTS.auto;
     const ch = CHARS.find(c => c[0] === W.char) || CHARS[0];
-    // 文生图：不解析/输出任何参考图链接（MJ 前缀、JSON references）。
-    const refs = W.pmode === 't2i' ? [] : resolvedStudioRefs(W, 'en');
+    // 统一不输出参考图链接（MJ 前缀、JSON references）：复制/导出只保留提示词文字。
+    const refs = [];
 
     if (fmt === 'json') {
       return JSON.stringify(
