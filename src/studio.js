@@ -1205,6 +1205,24 @@
     ta.setSelectionRange(pos, pos);
   });
 
+  // 模板面板改为固定定位，脱离右侧栏 .st-r 的 overflow:auto 裁切。
+  // 打开时按「模板」按钮位置算坐标，并夹在视口内，保证左右与上下都不被切掉。
+  function positionTplPop() {
+    const box = $('#wbTplBox'), pop = box?.querySelector('.tpl-pop');
+    if (!box || !pop || !box.open) return;
+    const btn = box.querySelector('summary').getBoundingClientRect();
+    const vw = innerWidth, vh = innerHeight;
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let left = Math.max(12, Math.min(btn.right - pw, vw - pw - 12));
+    let top = btn.top - ph - 6;
+    if (top < 12) top = btn.bottom + 6;
+    if (top + ph > vh - 12) top = Math.max(12, vh - ph - 12);
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+  $('#wbTplBox')?.addEventListener('toggle', positionTplPop);
+  window.addEventListener('resize', () => { if ($('#wbTplBox')?.open) positionTplPop(); });
+
   function resolvedStudioRefs(inputs = W, lang = W.pl) {
     const publicSite = document.querySelector('link[rel=canonical]')?.href || location.origin + '/';
     const selected = [

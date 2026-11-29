@@ -5778,12 +5778,11 @@ body.studio .top {
   cursor: pointer;
 }
 .tpl-pop {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
+  /* 固定定位：脱离右侧栏 .st-r 的 overflow:auto 裁切，避免左侧内容被切掉 */
+  position: fixed;
   z-index: 26;
   width: 360px;
-  max-width: 88vw;
+  max-width: calc(100vw - 24px);
   padding: 10px;
   background: var(--bg2);
   border: 1px solid var(--line2);
