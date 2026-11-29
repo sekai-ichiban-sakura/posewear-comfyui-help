@@ -1435,6 +1435,16 @@ body.none0 #sketchBtn {
   color: var(--bg);
 }
 
+/* 已选中项再次点击可取消：显示 × 提示（opacity 降低，hover 时加深） */
+.chip-x {
+  opacity: 0.55;
+  font-weight: 600;
+  margin-left: 2px;
+}
+.chip:hover .chip-x {
+  opacity: 1;
+}
+
 .chip i {
   font-style: normal;
   font-weight: 400;

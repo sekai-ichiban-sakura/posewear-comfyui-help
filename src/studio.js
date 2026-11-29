@@ -49,6 +49,7 @@
 
   // ---------- Presets & Studio State ----------
   const CHARS = [
+    ['none', '不指定', '', ''],
     ['asia', '东亚女性', 'an adult East Asian woman in her mid-20s, long black hair, natural makeup, slim build', '一位二十多岁的成年东亚女性，黑色长发，自然淡妆，身材纤细'],
     ['west', '欧美女性', 'an adult Caucasian woman in her late 20s, wavy light-brown hair, natural makeup, athletic build', '一位二十多岁的成年欧美女性，浅棕色波浪长发，自然妆容，匀称身材'],
     ['man', '男性模特', 'an adult East Asian man in his late 20s, short black hair, clean-shaven, tall and lean', '一位二十多岁的成年东亚男性，黑色短发，干净面容，高瘦身材'],
@@ -57,6 +58,7 @@
   ];
 
   const STYLES = [
+    ['none', '不设风格', '', ''],
     ['keep', '照片质感', 'photorealistic, matching the original photo quality', '写实摄影质感，与原照片画质一致'],
     ['studio', '影棚大片', 'clean high-end fashion studio, soft key light, seamless light-grey backdrop, editorial lookbook photo', '高端时尚影棚，柔和主光，浅灰无缝背景，杂志画册质感'],
     ['street', '城市街拍', 'candid city street-style photo, natural daylight, shallow depth of field', '城市街拍抓拍，自然日光，浅景深'],
@@ -168,7 +170,7 @@
     poses: [],
     exprs: [],
     extraRefs: [],
-    char: LS('wbChar') || 'asia',
+    char: LS('wbChar') || 'none',
     charTxt: LS('wbCharTxt') || '',
     style: LS('wbStyle') || 'keep',
     shot: LS('wbShot') || 'auto',
@@ -390,8 +392,11 @@
         : `${personDescs.join('；')}。画面中只有一位成年主体，外观保持一致。`;
     } else if (state.mode === 'gen' && state.char === 'custom' && state.charTxt.trim()) {
       subject = state.charTxt.trim();
+    } else if (state.char !== 'none' && ch[2]) {
+      // 用户主动选了预设人物 → 输出该人物外貌；"不指定"时不输出，避免凭空多出人物描述
+      subject = en ? ch[2] : ch[3];
     } else {
-      subject = en ? (ch[2] || 'an adult model') : (ch[3] || '一位成年模特');
+      subject = '';
     }
     F.Subject = subject;
 
@@ -473,11 +478,13 @@
       return it ? A.prompt(it, state.pl) : '';
     }).filter(Boolean).join(en ? '; ' : '；');
 
-    // Style
+    // Style（"不设风格"时完全不输出风格句）
     const styleLine = state.style === 'keep'
       ? (en ? 'photorealistic, high-end fashion photography, natural lighting, sharp focus' : '写实摄影质感，自然光线，清晰锐利')
       : (en ? style[2] : style[3]);
-    F.Style = `${styleLine}. ${en ? 'Highly detailed, best quality, coherent composition. No text, no watermark, no borders.' : '高细节，最佳画质，构图协调。不要文字、水印或边框。'}`;
+    F.Style = styleLine
+      ? `${styleLine}. ${en ? 'Highly detailed, best quality, coherent composition. No text, no watermark, no borders.' : '高细节，最佳画质，构图协调。不要文字、水印或边框。'}`
+      : '';
 
     F.Additional = extra || '';
     F.Negative = neg ? `${en ? 'Negative prompt' : '负面提示词'}: ${neg}` : '';
@@ -624,7 +631,9 @@
       lines.push(
         P
           ? `Subject: the person from the photo. Preserve their face, identity, ${hasHairRef ? '' : 'hairstyle, '}skin tone and body proportions exactly; they must stay recognisably the same adult.`
-          : `Subject: ${(state.char === 'custom' ? state.charTxt : ch[2]) || ch[2] || 'an adult model'}. Always an adult with adult proportions.`
+          : (state.char === 'none' || !((state.char === 'custom' ? state.charTxt : ch[2]) || ch[2]))
+            ? ''
+            : `Subject: ${(state.char === 'custom' ? state.charTxt : ch[2]) || ch[2]}. Always an adult with adult proportions.`
       );
       if (G) {
         const garmentText = garmentItems.length
@@ -651,7 +660,9 @@
       lines.push(
         P
           ? `人物：照片中的人。严格保留其面部、身份特征、${hasHairRef ? '' : '发型、'}肤色与身材比例，必须一眼认出是同一位成年人。`
-          : `人物：${(state.char === 'custom' ? state.charTxt : ch[3]) || ch[3] || '一位成年模特'}。始终为成年人比例。`
+          : (state.char === 'none' || !((state.char === 'custom' ? state.charTxt : ch[3]) || ch[3]))
+            ? ''
+            : `人物：${(state.char === 'custom' ? state.charTxt : ch[3]) || ch[3]}。始终为成年人比例。`
       );
       if (G) {
         const garmentText = garmentItems.length
@@ -670,7 +681,7 @@
       if (extra) lines.push('补充：' + extra);
       if (neg) lines.push('避免：' + neg);
     }
-    return lines.join('\n');
+    return lines.filter(Boolean).join('\n');
   }
 
   function reprompt(force) {
@@ -1091,7 +1102,7 @@
     $('#wbPortraitPick').hidden = !!W.persons.length;
     $('#wbDrop').hidden = W.persons.length >= 3;
     $('#wbChar').hidden = !G || hasPerson();
-    $('#wbChars').innerHTML = CHARS.map(c => `<button class="chip ${W.char === c[0] ? 'on' : ''}" data-char="${c[0]}">${c[1]}</button>`).join('');
+    $('#wbChars').innerHTML = CHARS.map(c => `<button class="chip ${W.char === c[0] ? 'on' : ''}" data-char="${c[0]}" title="${W.char === c[0] ? '再次点击取消选择' : c[1]}">${c[1]}${W.char === c[0] && c[0] !== 'none' ? ' <span class="chip-x">×</span>' : ''}</button>`).join('');
     $('#wbCharTxt').hidden = W.char !== 'custom';
     $('#wbCharTxt').value = W.charTxt;
     $('#wbG').innerHTML = W.garments.length
@@ -1106,7 +1117,7 @@
     $('#wbBatch').hidden = poseGroups(W.poses).length < 2;
     $$('[data-bm]').forEach(b => b.classList.toggle('on', b.dataset.bm === W.bm));
     $('#wbAllAng').hidden = W.poses.length !== 1 || !A.ITEMS[(W.poses[0] || {}).k];
-    $('#wbStyles').innerHTML = STYLES.map(s => `<button class="chip ${W.style === s[0] ? 'on' : ''}" data-style="${s[0]}">${s[1]}</button>`).join('');
+    $('#wbStyles').innerHTML = STYLES.map(s => `<button class="chip ${W.style === s[0] ? 'on' : ''}" data-style="${s[0]}" title="${W.style === s[0] ? '再次点击取消选择' : s[1]}">${s[1]}${W.style === s[0] && s[0] !== 'none' ? ' <span class="chip-x">×</span>' : ''}</button>`).join('');
     $('#wbKeepBg').checked = W.keepBg;
     $('#wbKeepBg').closest('label').hidden = G || !hasPerson();
     $$('[data-pl]').forEach(b => b.classList.toggle('on', b.dataset.pl === W.pl));
@@ -1255,8 +1266,17 @@
       toast(W.outStyle === 'narrative' ? '已切换：叙事段落（重心+左右肢+支撑，最能影响出图）' : '已切换：结构标签（Subject/ACTION_ 分字段）');
     }
     if ((b = t.closest('[data-mode]'))) { setMode(b.dataset.mode); render(); }
-    if ((b = t.closest('[data-char]'))) { W.char = b.dataset.char; SV('wbChar', W.char); render(); }
-    if ((b = t.closest('[data-style]'))) { W.style = b.dataset.style; W.dirtyStyle = 1; SV('wbStyle', W.style); render(); }
+    // 点击已选中项 → 再次点击即取消（切到 none）；点 none 保持 none
+    if ((b = t.closest('[data-char]'))) {
+      const v = b.dataset.char;
+      W.char = (W.char === v && v !== 'none') ? 'none' : v;
+      SV('wbChar', W.char); render();
+    }
+    if ((b = t.closest('[data-style]'))) {
+      const v = b.dataset.style;
+      W.style = (W.style === v && v !== 'none') ? 'none' : v;
+      W.dirtyStyle = 1; SV('wbStyle', W.style); render();
+    }
     if ((b = t.closest('[data-bm]'))) { W.bm = b.dataset.bm; SV('wbBm', W.bm); render(); }
   });
 
