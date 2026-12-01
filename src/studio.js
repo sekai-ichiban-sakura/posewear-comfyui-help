@@ -1642,6 +1642,9 @@
   let pkRendered = 0;
 
   const poseType = type => type === 'pose' || type === 'depth';
+  // All selectable material types in one flat list, so every category is switchable
+  // from the picker no matter which category opened it (pose <-> expr, scene <-> hair, ...).
+  const PK_TYPES = ['pose', 'depth', 'portrait', ...garmentTypes, ...otherTypes];
   const pkItemCat = it => it.cat || it.sec || it.era || it.emo || '';
 
   function pickerRefs() {
@@ -1722,31 +1725,36 @@
     if (!prevPose) { pkFav = false; pkCat = ''; }
 
     const poses = poseType(type);
-    $('#pkPoseTypes').hidden = !poses;
-    for (const tab of $$('#pkPoseTypes button')) {
-      const on = tab.dataset.pkType === type;
-      tab.classList.toggle('on', on);
-      tab.setAttribute('aria-pressed', on);
+    // Keep the dedicated pose strip (line art / depth) with its original behavior.
+    const poseTabs = $('#pkPoseTypes');
+    if (poseTabs) {
+      poseTabs.hidden = !poses;
+      for (const tab of $$('#pkPoseTypes button')) {
+        const on = tab.dataset.pkType === type;
+        tab.classList.toggle('on', on);
+        tab.setAttribute('aria-pressed', String(on));
+      }
     }
-
-    const group = garmentTypes.includes(type) ? garmentTypes : otherTypes.includes(type) ? otherTypes : null;
+    // Category bar is now built once with ALL types and always visible, so any
+    // category can be reached directly from any other (pose->expr, scene->light, ...).
     const tabs = $('#pkMaterialTypes');
-    tabs.hidden = !group;
-    if (group) {
-      if (tabs.dataset.group !== group[0]) {
-        tabs.innerHTML = group.map(kind => typeButton(kind, 'data-pk-material')).join('');
-        tabs.dataset.group = group[0];
-      }
-      for (const tab of tabs.children) {
-        const active = tab.dataset.pkMaterial === type;
-        tab.classList.toggle('on', active);
-        tab.setAttribute('aria-pressed', String(active));
-      }
+    if (tabs.dataset.group !== 'all') {
+      tabs.innerHTML = PK_TYPES.map(kind => typeButton(kind, 'data-pk-material')).join('');
+      tabs.dataset.group = 'all';
+    }
+    tabs.hidden = false;
+    for (const tab of tabs.children) {
+      const kind = tab.dataset.pkMaterial;
+      const active = kind === type;
+      tab.classList.toggle('on', active);
+      tab.setAttribute('aria-pressed', String(active));
+      // In pose mode hide the duplicate pose/depth entries (they're in the strip above).
+      tab.hidden = poses && poseType(kind);
     }
 
     if ($('#pkBar')) $('#pkBar').hidden = true;
     $('#pkDone').hidden = false;
-    $('#pkT').textContent = poses ? pickerPoseTitle() : group === otherTypes ? '其他素材' : group === garmentTypes ? '选择服装' : '选择人物';
+    $('#pkT').textContent = poses ? pickerPoseTitle() : '选择素材';
     const grid = $('#pkG');
     if (!A.DATA[type]) grid.innerHTML = '<div class="skel"></div>'.repeat(12);
 
@@ -1878,7 +1886,15 @@
     const tab = e.target.closest('[data-pk-type]');
     if (tab) { if (tab.dataset.pkType !== pkType) showPickerType(tab.dataset.pkType, pickerAnchor()); return; }
     const material = e.target.closest('[data-pk-material]');
-    if (material) { if (material.dataset.pkMaterial !== pkType) showPickerType(material.dataset.pkMaterial); return; }
+    if (material) {
+      const next = material.dataset.pkMaterial;
+      if (next !== pkType) {
+        // Preserve scroll/angle anchor when switching pose <-> depth.
+        const anchor = (poseType(pkType) && poseType(next)) ? pickerAnchor() : undefined;
+        showPickerType(next, anchor);
+      }
+      return;
+    }
 
     const card = e.target.closest('#pkG [data-k]');
     if (!card) return;
