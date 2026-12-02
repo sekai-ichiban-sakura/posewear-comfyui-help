@@ -504,22 +504,33 @@
           : /[。.]?\s*衣物贴合自然，面料垂坠与褶皱真实。[。.]?/gu, '')
         .replace(/\s{2,}/g, ' ')
         .trim();
+      // 叙事模式同样尊重模板：只输出模板里保留了占位符的段落。
+      // 例：模板仅 {{Camera}}{{Pose}} 时，不再拼入 Subject/Outfit/Style 等段。
+      // 若模板里一个占位符都没有（纯文字），则不做门控、维持全量输出作为兜底。
+      const tplSrc = state.tpl || DEFAULT_T2I_TPL;
+      const wanted = new Set();
+      tplSrc.replace(/\{\{(\w+)\}\}/g, (m, k) => { wanted.add(k); return m; });
+      const hasAnyField = wanted.size > 0;
+      const want = k => !hasAnyField || wanted.has(k);
       const dot = en ? '.' : '。';
       const sent = s => s.replace(/[.。]$/, '').trim() + dot;
       const seg = [];
       const subject = tidy(F.Subject);
       const outfit = tidy(F.Outfit);
-      if (subject) seg.push(sent(subject));
-      if (outfit) seg.push(sent((en ? 'Wearing ' : '穿着 ') + outfit.replace(/^[A-Z][a-z]+,?\s*/, '')));
-      if (F.Pose) seg.push(sent(F.Pose));
-      // 镜头：视角锚定 + 构图，拼成自然句（不带 ACTION_CAM 标签）
-      const cam = [F.CamAnchor.replace(/[,，]\s*$/, ''), F.Camera].filter(Boolean).join(en ? ', ' : '，');
+      if (want('Subject') && subject) seg.push(sent(subject));
+      if (want('Outfit') && outfit) seg.push(sent((en ? 'Wearing ' : '穿着 ') + outfit.replace(/^[A-Z][a-z]+,?\s*/, '')));
+      if (want('Pose') && F.Pose) seg.push(sent(F.Pose));
+      // 镜头：视角锚定 + 构图，拼成自然句（不带 ACTION_CAM 标签）；按模板保留的占位符取用
+      const camParts = [];
+      if (want('CamAnchor')) camParts.push(F.CamAnchor.replace(/[,，]\s*$/, ''));
+      if (want('Camera')) camParts.push(F.Camera);
+      const cam = camParts.filter(Boolean).join(en ? ', ' : '，');
       if (cam) seg.push(sent((en ? 'Captured with a ' : '镜头采用 ') + cam));
-      if (F.Expression) seg.push(sent(F.Expression));
-      if (F.Materials) seg.push(sent(F.Materials));
-      if (F.Style) seg.push(en ? F.Style : F.Style.replace(/\.\s/g, '。'));
-      if (F.Additional) seg.push(F.Additional);
-      if (F.Negative) seg.push(en ? `Avoid: ${neg}` : `避免：${neg}`);
+      if (want('Expression') && F.Expression) seg.push(sent(F.Expression));
+      if (want('Materials') && F.Materials) seg.push(sent(F.Materials));
+      if (want('Style') && F.Style) seg.push(en ? F.Style : F.Style.replace(/\.\s/g, '。'));
+      if (want('Additional') && F.Additional) seg.push(F.Additional);
+      if (want('Negative') && F.Negative) seg.push(en ? `Avoid: ${neg}` : `避免：${neg}`);
       return seg.join(en ? ' ' : '');
     }
 
@@ -1361,14 +1372,21 @@
   };
 
   // ---- 文生图模板编辑 ----
+  // 应用/重置模板属于结构性变更：清掉两种语言的手动草稿，
+  // 避免中文改了模板、切回英文时仍残留旧的手动提示词（反之亦然）。
+  const clearLangDrafts = () => {
+    W.langDraft = { en: null, zh: null };
+    SV('wbLangDraft', W.langDraft);
+  };
   const applyTpl = () => {
     const val = $('#wbTpl')?.value ?? '';
     W.tpl = val.trim() ? val : DEFAULT_T2I_TPL;
     SV('wbTpl', W.tpl);
     W.dirty = false;
+    clearLangDrafts();
     reprompt(true);
     saveDraft();
-    toast('模板已应用');
+    toast('模板已应用，中英提示词已按新模板重新生成');
   };
   $('#wbTplApply')?.addEventListener('click', applyTpl);
   $('#wbTplReset')?.addEventListener('click', () => {
@@ -1376,9 +1394,10 @@
     if ($('#wbTpl')) $('#wbTpl').value = W.tpl;
     SV('wbTpl', W.tpl);
     W.dirty = false;
+    clearLangDrafts();
     reprompt(true);
     saveDraft();
-    toast('已恢复默认模板');
+    toast('已恢复默认模板，中英提示词已重新生成');
   });
   $('#wbTplPh')?.addEventListener('click', e => {
     const b = e.target.closest('[data-tpl-ph]');
