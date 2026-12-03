@@ -176,6 +176,10 @@
     toast('已复制' + (label ? `「${label}」` : ''));
   }
 
+  // 参考图链接的站点 origin：组合托盘展示仍需要它生成素材标签；
+  // 复制提示词已统一关闭附链接（见下方 copyBrief），不影响文生图。
+  const publicSite = document.querySelector('link[rel=canonical]')?.href || location.origin;
+
   // 所有复制提示词的入口统一只输出文字，不追加参考图链接（文生图工作流不需要图片 URL）。
   const copyRefs = $('#copyRefs');
   if (copyRefs) {

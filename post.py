@@ -27,6 +27,8 @@ CLIENT_FILES = [
     'board-export.js',
     'recipes.js',
     'canvas.js',
+    'pose-detail.js',
+    'pose-narrative-data.js',
     'studio.js',
     'history.js',
 ]

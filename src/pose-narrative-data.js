@@ -879,8 +879,8 @@ window.POSE_NARRATIVE = {
     "zh": "她四肢着地，一手放胸前。"
   },
   "upper80v2_P067": {
-    "en": "She poses with a cat-like stretch, front view.",
-    "zh": "她猫式伸展（正面）。"
+    "en": "She arches her back into a cat-like stretch, weight balanced evenly between her hands and knees on the floor, spine rounded upward and head lowered naturally.",
+    "zh": "她双手双膝撑地做猫式伸展，重心均匀落在手与膝上，背部向上拱起，头部自然下垂。"
   },
   "upper80v2_P068": {
     "en": "She is kneeling backbend, with her weight settled onto the knees, hands to heels.",
@@ -1079,8 +1079,8 @@ window.POSE_NARRATIVE = {
     "zh": "两人从背后将手覆于胸前。"
   },
   "pair60_P045": {
-    "en": "Two people pose — deep forward bend, with their weight resting on hands planted on the floor, hands on floor.",
-    "zh": "两人深度前屈，手触地面。"
+    "en": "Two people bend deeply forward at the waist, each resting their weight on both hands planted flat on the floor, heads lowered toward their knees.",
+    "zh": "两人同时深度前屈，各自把重心落在撑地的双手上，头部朝膝盖方向低下。"
   },
   "pair60_P046": {
     "en": "Two people are sitting with legs stretched forward, with their weight settled onto the sitting bones.",
