@@ -12,9 +12,9 @@
 
 [![在线体验](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 个素材库](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-个素材库一览)
-[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
+[![GitHub release](https://img.shields.io/github/v/release/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](https://github.com/2046294597-png/posewear-comfyui-help/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](https://github.com/sekai-ichiban-sakura/posewear-comfyui-help/stargazers)
 
 **[在线体验](https://posewear.pages.dev/)** · [核心亮点](#核心亮点) · [素材库一览](#12-个素材库一览) · [生图方式](#三种生图方式) · [本地运行](#本地运行) · [English](README.en.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [更新日志](CHANGELOG.md)
 
@@ -199,7 +199,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 需要 **Node.js 22.12+**，无需打包器与数据库：
 
 ```sh
-git clone https://github.com/2046294597-png/posewear-comfyui-help.git
+git clone https://github.com/sekai-ichiban-sakura/posewear-comfyui-help.git
 cd posewear
 npm ci
 npm start

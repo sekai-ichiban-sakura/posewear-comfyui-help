@@ -12,9 +12,9 @@
 
 [![オンライン版](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 の素材集](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-の素材集一覧)
-[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
+[![GitHub release](https://img.shields.io/github/v/release/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](https://github.com/2046294597-png/posewear-comfyui-help/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](https://github.com/sekai-ichiban-sakura/posewear-comfyui-help/stargazers)
 
 **[オンライン版](https://posewear.pages.dev/)** · [主な特徴](#主な特徴) · [素材集一覧](#12-の素材集一覧) · [生成方法](#選べる-3-つの生成方法) · [ローカル起動](#ローカルで動かす) · [简体中文](README.md) · [English](README.en.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [更新履歴](CHANGELOG.md)
 
@@ -156,7 +156,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 **Node.js 22.12 以上** が必要です（バンドラー・DB 不要）：
 
 ```sh
-git clone https://github.com/2046294597-png/posewear-comfyui-help.git
+git clone https://github.com/sekai-ichiban-sakura/posewear-comfyui-help.git
 cd posewear
 npm ci
 npm start
