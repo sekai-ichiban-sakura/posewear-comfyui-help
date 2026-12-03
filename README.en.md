@@ -12,9 +12,9 @@
 
 [![Live demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 libraries](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#twelve-libraries-at-a-glance)
-[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-txt2img?style=flat&color=111111)](CHANGELOG.md)
+[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-txt2img?style=flat&color=111111)](https://github.com/2046294597-png/posewear-txt2img/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](https://github.com/2046294597-png/posewear-comfyui-help/stargazers)
 
 **[Live Site](https://posewear.pages.dev/)** · [Highlights](#highlights) · [Libraries](#twelve-libraries-at-a-glance) · [Generation Modes](#three-ways-to-generate) · [Run Locally](#run-locally) · [简体中文](README.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
 
@@ -41,6 +41,42 @@
 > - **Local engine support**: talks to a local ComfyUI over HTTP — txt2img with zero references, img2img with a single reference.
 >
 > Source assets and copyright remain with the original authors. This fork only modifies prompt and interaction logic, under the original [MIT license](LICENSE). Forked from [PoseWear upstream](https://github.com/atuizz/posewear). The gallery and studio introduction below comes from the upstream project.
+
+## What this edition adds (with screenshots)
+
+### ① Studio: pick materials, get a ready-to-run prompt
+
+<p align="center">
+  <img src="docs/edition/01-workflow.jpg" alt="Creation studio: subject/outfit/pose picker on the left, composition canvas in the middle, prompt panel on the right" width="900">
+</p>
+
+Pick a subject, outfit and pose on the left; the canvas composes them in the middle; the panel on the right builds the prompt live. Switch between **Text-to-image / Image-to-image** at the top — the default text-to-image mode copies a prompt with no reference-image links, ready to paste straight into a ComfyUI txt2img node.
+
+### ② Narrative paragraphs first
+
+<p align="center">
+  <img src="docs/edition/02-narrative.jpg" alt="Narrative mode: subject, outfit and pose combined into one coherent English prompt" width="360">
+</p>
+
+By default the prompt is written as one coherent paragraph — appearance, clothing and pose described together ("She sits on the ground leaning back…") for stronger visual guidance. Toggle between **English / Chinese**; manual edits in each language stay isolated, so a line you deleted in Chinese won't come back when you switch.
+
+### ③ Structured tags when you need field control
+
+<p align="center">
+  <img src="docs/edition/04-struct.jpg" alt="Structured mode: Subject / Outfit / ACTION_POSE / Style output as separate fields" width="360">
+</p>
+
+Switch to structured mode for `Subject:`, `Outfit:`, `ACTION_POSE:`, `Style:` field-by-field output, useful for auditing each section or feeding a custom workflow.
+
+### ④ Editable templates + pose detail fixes
+
+<p align="center">
+  <img src="docs/edition/03-template.jpg" alt="Template editor: placeholder composition, insert/delete/move line controls, apply and reset" width="380">
+</p>
+
+The template editor lets you compose output lines from placeholders, insert/delete/reorder lines, with changes applied instantly and saved locally. Use only `{{Camera}}` / `{{Pose}}` / `{{Expression}}` as needed. The "Pose details" panel also lets you fill in limb descriptions the upstream labels missed.
+
+---
 
 > [!CAUTION]
 > **Beware of impostors**: official access is only via [posewear.pages.dev](https://posewear.pages.dev/) and the [upstream repository](https://github.com/atuizz/posewear) — free, with no accounts and no paid plans. PoseWear has no Windows or Android app, and is never distributed as an exe/apk through any file-sharing service. Sites such as `posewear.cn` and `posewear.art` claiming to be official, offering exe/apk downloads, or asking you to sign in or pay are impersonators — do not download, sign in, pay, or enter an API key there.
@@ -163,7 +199,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 Requires **Node.js 22.12+** — no bundler, no database:
 
 ```sh
-git clone https://github.com/2046294597-png/posewear-txt2img.git
+git clone https://github.com/2046294597-png/posewear-comfyui-help.git
 cd posewear
 npm ci
 npm start

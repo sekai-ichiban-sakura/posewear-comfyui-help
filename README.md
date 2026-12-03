@@ -12,9 +12,9 @@
 
 [![在线体验](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 个素材库](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-个素材库一览)
-[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-txt2img?style=flat&color=111111)](CHANGELOG.md)
+[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-txt2img?style=flat&color=111111)](https://github.com/2046294597-png/posewear-txt2img/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-comfyui-help?style=flat&color=111111)](https://github.com/2046294597-png/posewear-comfyui-help/stargazers)
 
 **[在线体验](https://posewear.pages.dev/)** · [核心亮点](#核心亮点) · [素材库一览](#12-个素材库一览) · [生图方式](#三种生图方式) · [本地运行](#本地运行) · [English](README.en.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [更新日志](CHANGELOG.md)
 
@@ -41,6 +41,42 @@
 > - **本地引擎支持**：本机 ComfyUI 走 HTTP API，零参考图走 txt2img、单图走 img2img。
 >
 > 原项目的素材与版权归原作者所有，本 fork 仅修改提示词与交互逻辑，遵循原项目 [MIT 许可](LICENSE)。基于 [PoseWear 原项目](https://github.com/atuizz/posewear) fork。下方的图库与创作台介绍来自原项目。
+
+## 本版本特化功能一览（图文）
+
+### ① 工作台：选材即成提示词，一键送进 ComfyUI
+
+<p align="center">
+  <img src="docs/edition/01-workflow.jpg" alt="创作工作台：左侧人物/服装/姿势选材，中间搭配画布，右侧生图提示词面板" width="900">
+</p>
+
+左侧选人物、服装、姿势，中间画布实时组合，右侧面板即时生成提示词。面板顶部可在**文生图 / 图生图**间切换——默认文生图，复制出的提示词不带任何参考图链接，可直接粘进 ComfyUI 的 txt2img 节点跑图。
+
+### ② 叙事段落优先：输出连贯的自然语言描述
+
+<p align="center">
+  <img src="docs/edition/02-narrative.jpg" alt="叙事段落模式：人物、服装与姿势组合成一段连贯英文提示词" width="360">
+</p>
+
+默认以叙事段落输出：把人物外观、穿着与姿势动作写成一段连贯描述（"She sits on the ground leaning back…"），对生成模型的画面引导更强。旁边可一键切换**英文 / 中文**，两种语言的手动修改互相隔离——删掉的中文句子不会因为切换语言被重新加回来。
+
+### ③ 结构标签模式：保留 `Subject` / `ACTION_*` 字段
+
+<p align="center">
+  <img src="docs/edition/04-struct.jpg" alt="结构标签模式：Subject / Outfit / ACTION_POSE / Style 分字段输出" width="360">
+</p>
+
+需要精确控制字段时切到结构标签模式，输出 `Subject:`、`Outfit:`、`ACTION_POSE:`、`Style:` 等分段格式，便于逐项校对和接入自定义工作流。
+
+### ④ 模板可编辑 + 姿势细节补全
+
+<p align="center">
+  <img src="docs/edition/03-template.jpg" alt="提示词模板编辑面板：占位符组合、插入/删除/上移/下移行、应用与恢复默认" width="380">
+</p>
+
+模板面板允许用占位符自由组合输出行，支持插入、删除、上移、下移，改动即时生效并存本地。`{{Camera}}` / `{{Pose}}` / `{{Expression}}` 等字段按需取用；配合「姿势细节」补充，可补齐上游标注遗漏的腿部动作描述。
+
+---
 
 > [!CAUTION]
 > **谨防冒充**：原项目官方入口只有 [posewear.pages.dev](https://posewear.pages.dev/) 和 [原仓库](https://github.com/atuizz/posewear)，免费、无需注册账号、没有收费套餐。PoseWear 没有 Windows / Android 客户端，也不在任何网盘分发安装包；以 `posewear.cn`、`posewear.art` 等域名冒充官网、提供 exe / apk 下载或要求登录付费的均为假冒，请勿下载、登录或付款，更不要在其中填写 API Key。
@@ -163,7 +199,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 需要 **Node.js 22.12+**，无需打包器与数据库：
 
 ```sh
-git clone https://github.com/2046294597-png/posewear-txt2img.git
+git clone https://github.com/2046294597-png/posewear-comfyui-help.git
 cd posewear
 npm ci
 npm start
