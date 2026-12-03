@@ -10,7 +10,7 @@
 
 12 thư viện chọn lọc · Hơn 5.700 tư liệu tham chiếu · Prompt song ngữ Trung & Anh · Mở là dùng, không tài khoản, không gói trả phí.
 
-[![Dùng trực tuyến](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![Bản gốc](https://img.shields.io/badge/upstream-demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 thư viện](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#tổng-quan-12-thư-viện)
 [![GitHub release](https://img.shields.io/github/v/release/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
@@ -157,7 +157,7 @@ Yêu cầu **Node.js 22.12+** — không cần bundler, không cần cơ sở d�
 
 ```sh
 git clone https://github.com/sekai-ichiban-sakura/posewear-comfyui-help.git
-cd posewear
+cd posewear-comfyui-help
 npm ci
 npm start
 ```

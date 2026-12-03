@@ -10,13 +10,13 @@
 
 12 个精选图库 · 5,700+ 条参考素材 · 中英双语提示词 · 打开即用，零账号、零订阅。
 
-[![在线体验](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![原项目在线版](https://img.shields.io/badge/原项目在线版-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 个素材库](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-个素材库一览)
 [![GitHub release](https://img.shields.io/github/v/release/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](https://github.com/sekai-ichiban-sakura/posewear-comfyui-help/stargazers)
 
-**[在线体验](https://posewear.pages.dev/)** · [核心亮点](#核心亮点) · [素材库一览](#12-个素材库一览) · [生图方式](#三种生图方式) · [本地运行](#本地运行) · [English](README.en.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [更新日志](CHANGELOG.md)
+**[原项目在线版](https://posewear.pages.dev/)** · [核心亮点](#核心亮点) · [素材库一览](#12-个素材库一览) · [生图方式](#三种生图方式) · [本地运行](#本地运行) · [English](README.en.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [更新日志](CHANGELOG.md)
 
 <br>
 
@@ -43,6 +43,8 @@
 > 原项目的素材与版权归原作者所有，本 fork 仅修改提示词与交互逻辑，遵循原项目 [MIT 许可](LICENSE)。基于 [PoseWear 原项目](https://github.com/atuizz/posewear) fork。下方的图库与创作台介绍来自原项目。
 
 ## 本版本特化功能一览（图文）
+
+> **提示**：顶部「原项目在线版」是上游 PoseWear 的站点，用于浏览素材库；本 fork 的文生图提示词改造与本机 ComfyUI 引擎**需 clone 后本地运行**（见下方[本地运行](#本地运行)），在线版不含这些特化功能。
 
 ### ① 工作台：选材即成提示词，一键送进 ComfyUI
 
@@ -200,7 +202,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 
 ```sh
 git clone https://github.com/sekai-ichiban-sakura/posewear-comfyui-help.git
-cd posewear
+cd posewear-comfyui-help
 npm ci
 npm start
 ```

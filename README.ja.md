@@ -10,7 +10,7 @@
 
 12 の厳選素材集 · 5,700 件以上の参考素材 · 中英バイリンガルプロンプト · アカウント不要・完全無料。
 
-[![オンライン版](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![元プロジェクト版](https://img.shields.io/badge/upstream-demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 の素材集](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-の素材集一覧)
 [![GitHub release](https://img.shields.io/github/v/release/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
@@ -157,7 +157,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 
 ```sh
 git clone https://github.com/sekai-ichiban-sakura/posewear-comfyui-help.git
-cd posewear
+cd posewear-comfyui-help
 npm ci
 npm start
 ```

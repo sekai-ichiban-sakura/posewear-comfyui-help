@@ -10,13 +10,13 @@
 
 12 curated libraries · 5,700+ references · Bilingual Chinese & English prompts · Zero accounts, zero subscriptions.
 
-[![Live demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![Upstream live site](https://img.shields.io/badge/upstream-demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 libraries](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#twelve-libraries-at-a-glance)
 [![GitHub release](https://img.shields.io/github/v/release/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](https://github.com/sekai-ichiban-sakura/posewear-comfyui-help/stargazers)
 
-**[Live Site](https://posewear.pages.dev/)** · [Highlights](#highlights) · [Libraries](#twelve-libraries-at-a-glance) · [Generation Modes](#three-ways-to-generate) · [Run Locally](#run-locally) · [简体中文](README.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
+**[Upstream Live Site](https://posewear.pages.dev/)** · [Highlights](#highlights) · [Libraries](#twelve-libraries-at-a-glance) · [Generation Modes](#three-ways-to-generate) · [Run Locally](#run-locally) · [简体中文](README.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
 
 <br>
 
@@ -43,6 +43,8 @@
 > Source assets and copyright remain with the original authors. This fork only modifies prompt and interaction logic, under the original [MIT license](LICENSE). Forked from [PoseWear upstream](https://github.com/atuizz/posewear). The gallery and studio introduction below comes from the upstream project.
 
 ## What this edition adds (with screenshots)
+
+> **Note**: The "Upstream Live Site" badge above points to the original PoseWear site for browsing the asset libraries. This fork's text-to-image prompt changes and local ComfyUI engine require running locally (see [Run Locally](#run-locally)); they are not in the upstream demo.
 
 ### ① Studio: pick materials, get a ready-to-run prompt
 
@@ -200,7 +202,7 @@ Requires **Node.js 22.12+** — no bundler, no database:
 
 ```sh
 git clone https://github.com/sekai-ichiban-sakura/posewear-comfyui-help.git
-cd posewear
+cd posewear-comfyui-help
 npm ci
 npm start
 ```

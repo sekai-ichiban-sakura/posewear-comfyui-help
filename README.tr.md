@@ -10,7 +10,7 @@
 
 12 özenle seçilmiş kitaplık · 5.700+ referans · Çift dilli Çince ve İngilizce istemler · Hesap yok, abonelik yok.
 
-[![Canlı demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![Orijinal sürüm](https://img.shields.io/badge/upstream-demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 kitaplık](https://img.shields.io/badge/kitapl%C4%B1k-12%20%C2%B7%205.700%2B-111111?style=flat)](#bir-bak%C4%B1%C5%9Fta-on-iki-kitapl%C4%B1k)
 [![GitHub sürümü](https://img.shields.io/github/v/release/sekai-ichiban-sakura/posewear-comfyui-help?style=flat&color=111111)](CHANGELOG.md)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-111111?style=flat)](LICENSE)
@@ -157,7 +157,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 
 ```sh
 git clone https://github.com/sekai-ichiban-sakura/posewear-comfyui-help.git
-cd posewear
+cd posewear-comfyui-help
 npm ci
 npm start
 ```
