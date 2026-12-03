@@ -12,9 +12,9 @@
 
 [![在线体验](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 个素材库](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-个素材库一览)
-[![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
+[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-txt2img?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-txt2img?style=flat&color=111111)](https://github.com/2046294597-png/posewear-txt2img/stargazers)
 
 **[在线体验](https://posewear.pages.dev/)** · [核心亮点](#核心亮点) · [素材库一览](#12-个素材库一览) · [生图方式](#三种生图方式) · [本地运行](#本地运行) · [English](README.en.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [更新日志](CHANGELOG.md)
 
@@ -26,8 +26,11 @@
 
 </div>
 
+> [!NOTE]
+> **关于本仓库**：这是 [PoseWear 原项目](https://github.com/atuizz/posewear) 的独立 fork，面向**文生图（txt2img）**工作流做了改造：提示词默认叙事化、不再附带参考图链接、支持可编辑模板与中英草稿隔离、本地引擎支持纯文生图、补齐并核对了全部姿势提示词。原项目的素材与版权归原作者所有，本 fork 仅修改提示词与交互逻辑，遵循原项目 MIT 许可。
+
 > [!CAUTION]
-> **谨防冒充**：官方入口只有 [posewear.pages.dev](https://posewear.pages.dev/) 和本仓库，免费、无需注册账号、没有收费套餐。PoseWear 没有 Windows / Android 客户端，也不在任何网盘分发安装包；以 `posewear.cn`、`posewear.art` 等域名冒充官网、提供 exe / apk 下载或要求登录付费的均为假冒，请勿下载、登录或付款，更不要在其中填写 API Key。
+> **谨防冒充**：原项目官方入口只有 [posewear.pages.dev](https://posewear.pages.dev/) 和 [原仓库](https://github.com/atuizz/posewear)，免费、无需注册账号、没有收费套餐。PoseWear 没有 Windows / Android 客户端，也不在任何网盘分发安装包；以 `posewear.cn`、`posewear.art` 等域名冒充官网、提供 exe / apk 下载或要求登录付费的均为假冒，请勿下载、登录或付款，更不要在其中填写 API Key。
 
 ---
 
@@ -147,7 +150,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 需要 **Node.js 22.12+**，无需打包器与数据库：
 
 ```sh
-git clone https://github.com/atuizz/posewear.git
+git clone https://github.com/2046294597-png/posewear-txt2img.git
 cd posewear
 npm ci
 npm start

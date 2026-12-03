@@ -12,9 +12,9 @@
 
 [![Live demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 libraries](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#twelve-libraries-at-a-glance)
-[![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
+[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-txt2img?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-txt2img?style=flat&color=111111)](https://github.com/2046294597-png/posewear-txt2img/stargazers)
 
 **[Live Site](https://posewear.pages.dev/)** · [Highlights](#highlights) · [Libraries](#twelve-libraries-at-a-glance) · [Generation Modes](#three-ways-to-generate) · [Run Locally](#run-locally) · [简体中文](README.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
 
@@ -147,7 +147,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 Requires **Node.js 22.12+** — no bundler, no database:
 
 ```sh
-git clone https://github.com/atuizz/posewear.git
+git clone https://github.com/2046294597-png/posewear-txt2img.git
 cd posewear
 npm ci
 npm start

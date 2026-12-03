@@ -12,9 +12,9 @@
 
 [![Dùng trực tuyến](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 thư viện](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#tổng-quan-12-thư-viện)
-[![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
+[![GitHub release](https://img.shields.io/github/v/release/2046294597-png/posewear-txt2img?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/2046294597-png/posewear-txt2img?style=flat&color=111111)](https://github.com/2046294597-png/posewear-txt2img/stargazers)
 
 **[Dùng trực tuyến](https://posewear.pages.dev/)** · [Điểm nổi bật](#điểm-nổi-bật) · [12 thư viện](#tổng-quan-12-thư-viện) · [Cách tạo ảnh](#ba-cách-tạo-ảnh) · [Chạy cục bộ](#chạy-cục-bộ) · [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Türkçe](README.tr.md) · [Nhật ký thay đổi](CHANGELOG.md)
 
@@ -147,7 +147,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 Yêu cầu **Node.js 22.12+** — không cần bundler, không cần cơ sở dữ liệu:
 
 ```sh
-git clone https://github.com/atuizz/posewear.git
+git clone https://github.com/2046294597-png/posewear-txt2img.git
 cd posewear
 npm ci
 npm start
