@@ -26,8 +26,17 @@
 
 </div>
 
+> [!NOTE]
+> **Vị thế của phiên bản này｜Trợ lý prompt cho ComfyUI**
+>
+> Fork này phù hợp nhất để dùng như **công cụ hỗ trợ prompt cho ComfyUI**: chọn tư thế, trang phục và chân dung từ thư viện, ghép thành prompt có cấu trúc rõ ràng rồi đưa thẳng vào quy trình txt2img của ComfyUI. Mọi thay đổi chỉ nằm ở logic prompt; toàn bộ thư viện và hình ảnh gốc được giữ nguyên.
+>
+> **Đặc điểm của phiên bản này:** ưu tiên txt2img (prompt khi sao chép không kèm liên kết ảnh tham chiếu)／ưu tiên câu văn tự nhiên (vẫn có thể chuyển sang chế độ cấu trúc `ACTION_CAM` / `ACTION_POSE`)／mẫu prompt chỉnh sửa được／tách bản nháp EN/ZH／bật tắt mô tả phong cách và nhân vật／đã rà soát toàn bộ 288 mô tả tư thế／hỗ trợ API HTTP của ComfyUI cục bộ.
+>
+> Hình ảnh và bản quyền thuộc về các tác giả gốc. Fork này chỉ thay đổi logic prompt và tương tác, tuân theo [giấy phép MIT](LICENSE) gốc. Được fork từ [dự án PoseWear gốc](https://github.com/atuizz/posewear). Phần giới thiệu thư viện bên dưới là của dự án gốc.
+
 > [!CAUTION]
-> **Cẩn thận với trang mạo danh**: kênh chính thức duy nhất là [posewear.pages.dev](https://posewear.pages.dev/) và kho mã nguồn này — hoàn toàn miễn phí, không cần tài khoản và không có gói trả phí. PoseWear không có ứng dụng Windows hay Android, và không bao giờ phân phối tệp exe/apk qua bất kỳ dịch vụ chia sẻ tệp nào. Các trang như `posewear.cn` hay `posewear.art` tự xưng chính thức, cung cấp tải exe/apk hoặc yêu cầu đăng nhập, trả tiền đều là giả mạo — tuyệt đối không tải xuống, đăng nhập, thanh toán hay nhập API Key tại đó.
+> **Cẩn thận với trang mạo danh**: kênh chính thức duy nhất là [posewear.pages.dev](https://posewear.pages.dev/) và [kho gốc](https://github.com/atuizz/posewear) — hoàn toàn miễn phí, không cần tài khoản và không có gói trả phí. PoseWear không có ứng dụng Windows hay Android, và không bao giờ phân phối tệp exe/apk qua bất kỳ dịch vụ chia sẻ tệp nào. Các trang như `posewear.cn` hay `posewear.art` tự xưng chính thức, cung cấp tải exe/apk hoặc yêu cầu đăng nhập, trả tiền đều là giả mạo — tuyệt đối không tải xuống, đăng nhập, thanh toán hay nhập API Key tại đó.
 
 ---
 

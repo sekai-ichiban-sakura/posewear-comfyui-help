@@ -26,8 +26,17 @@
 
 </div>
 
+> [!NOTE]
+> **Bu sürümün konumu｜ComfyUI istemcisi**
+>
+> Bu fork, **ComfyUI için bir prompt yardımcı aracı** olarak kullanılmaya en uygunudur. Galeriden poz, kıyafet ve portre seçip yapılandırılmış bir prompt oluşturun ve doğrudan ComfyUI'nin metinden görsele (txt2img) iş akışına gönderin. Değişiklikler yalnızca prompt mantığındadır; orijinal galeriler ve görseller korunmuştur.
+>
+> **Bu sürümün özellikleri:** metinden görsele öncelik (kopyalanan prompt'ta referans görsel bağlantısı yok)／doğal cümle prompt önceliği (`ACTION_CAM` / `ACTION_POSE` yapılandırılmış modu da değiştirilebilir)／düzenlenebilir şablon／EN/ZH taslak ayrımı／stil ve kişi açıklamalarını açıp kapatma／288 poz açıklamasının tamamı gözden geçirildi／yerel ComfyUI HTTP API desteği.
+>
+> Görsellerin ve telif haklarının sahibi orijinal yazarlardır. Bu fork yalnızca prompt ve etkileşim mantığını değiştirir ve orijinal [MIT lisansına](LICENSE) uyar. [PoseWear orijinal projesi](https://github.com/atuizz/posewear) temel alınmıştır. Aşağıdaki galeri tanıtımı orijinal projeye aittir.
+
 > [!CAUTION]
-> **Sahte sitelere dikkat edin**: Resmi erişim yalnızca [posewear.pages.dev](https://posewear.pages.dev/) ve bu depo üzerindendir — ücretsizdir, hesap veya ücretli plan yoktur. PoseWear'in Windows veya Android uygulaması yoktur ve hiçbir dosya paylaşım servisi üzerinden exe/apk olarak dağıtılmaz. Resmi olduğunu iddia eden, exe/apk indirmesi sunan ya da giriş/ödeme talep eden `posewear.cn` ve `posewear.art` gibi siteler taklittir — oralardan indirme yapmayın, giriş yapmayın, ödeme yapmayın veya API anahtarı girmeyin.
+> **Sahte sitelere dikkat edin**: Resmi erişim yalnızca [posewear.pages.dev](https://posewear.pages.dev/) ve [orijinal depo](https://github.com/atuizz/posewear) üzerindendir — ücretsizdir, hesap veya ücretli plan yoktur. PoseWear'in Windows veya Android uygulaması yoktur ve hiçbir dosya paylaşım servisi üzerinden exe/apk olarak dağıtılmaz. Resmi olduğunu iddia eden, exe/apk indirmesi sunan ya da giriş/ödeme talep eden `posewear.cn` ve `posewear.art` gibi siteler taklittir — oralardan indirme yapmayın, giriş yapmayın, ödeme yapmayın veya API anahtarı girmeyin.
 
 ---
 

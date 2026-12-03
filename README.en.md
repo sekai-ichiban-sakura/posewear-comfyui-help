@@ -4,9 +4,9 @@
 
 <img src="docs/logo.svg" width="64" alt="PoseWear">
 
-# PoseWear
+# PoseWear · Text-to-Image Edition
 
-**Visual reference library & browser creative studio for drawing, photography, and AI image generation**
+**A ComfyUI prompt companion: pick poses, outfits and portraits from the library, compose clean prompts, and send them straight into ComfyUI**
 
 12 curated libraries · 5,700+ references · Bilingual Chinese & English prompts · Zero accounts, zero subscriptions.
 
@@ -26,8 +26,24 @@
 
 </div>
 
+> [!NOTE]
+> **This edition｜A ComfyUI prompt companion**
+>
+> This fork works best as a **prompt-assist tool for ComfyUI**: pick poses, outfits and portraits from the gallery, combine them into a clean, structured prompt, and feed it directly into a ComfyUI text-to-image workflow. All changes are in the prompt logic; the original galleries and image assets are fully preserved.
+>
+> **Highlights of this edition:**
+> - **Text-to-image first**: pure txt2img by default; copied prompts no longer carry reference-image links that models could misread as img2img input.
+> - **Narrative sentences first**: prompts read as natural, coherent descriptions; the structured `ACTION_CAM` / `ACTION_POSE` mode stays available as a toggle.
+> - **Editable templates**: add, remove and reorder output lines; freely combine camera anchor, pose, expression, materials and style fields.
+> - **Isolated EN/ZH drafts**: switching languages no longer restores prompt text you manually deleted.
+> - **Toggleable style / subject**: turn off unwanted descriptors so they are never forced into the prompt.
+> - **Full pose audit**: 288 pose narratives reviewed image by image, filling gaps and removing noise.
+> - **Local engine support**: talks to a local ComfyUI over HTTP — txt2img with zero references, img2img with a single reference.
+>
+> Source assets and copyright remain with the original authors. This fork only modifies prompt and interaction logic, under the original [MIT license](LICENSE). Forked from [PoseWear upstream](https://github.com/atuizz/posewear). The gallery and studio introduction below comes from the upstream project.
+
 > [!CAUTION]
-> **Beware of impostors**: official access is only via [posewear.pages.dev](https://posewear.pages.dev/) and this repository — free, with no accounts and no paid plans. PoseWear has no Windows or Android app, and is never distributed as an exe/apk through any file-sharing service. Sites such as `posewear.cn` and `posewear.art` claiming to be official, offering exe/apk downloads, or asking you to sign in or pay are impersonators — do not download, sign in, pay, or enter an API key there.
+> **Beware of impostors**: official access is only via [posewear.pages.dev](https://posewear.pages.dev/) and the [upstream repository](https://github.com/atuizz/posewear) — free, with no accounts and no paid plans. PoseWear has no Windows or Android app, and is never distributed as an exe/apk through any file-sharing service. Sites such as `posewear.cn` and `posewear.art` claiming to be official, offering exe/apk downloads, or asking you to sign in or pay are impersonators — do not download, sign in, pay, or enter an API key there.
 
 ---
 
