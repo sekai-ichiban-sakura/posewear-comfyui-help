@@ -1,10 +1,10 @@
 // Regression: narrative mode must honor the editable template's chosen fields,
 // and applying a template must regenerate BOTH language drafts.
 import { chromium } from 'playwright-core';
-const EXE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const U = 'http://127.0.0.1:8787/#studio';
+import { browserOptions } from './browser.mjs';
+const U = process.env.U || 'http://127.0.0.1:8787/#studio';
 const HEADLESS = process.env.HEADED !== '1';
-const browser = await chromium.launch({ executablePath: EXE, headless: HEADLESS });
+const browser = await chromium.launch({ ...browserOptions(), headless: HEADLESS });
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
 const page = await ctx.newPage();
 page.setDefaultTimeout(8000);

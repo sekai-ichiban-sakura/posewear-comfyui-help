@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { browserOptions } from './browser.mjs';
 
-const EXE = process.env.CHROME_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const URL = process.env.U || 'http://127.0.0.1:8787';
-const browser = await chromium.launch({ executablePath: EXE, headless: true });
+const browser = await chromium.launch({ ...browserOptions(), headless: true });
 
 for (const width of [1400, 390]) {
   const page = await browser.newPage({
